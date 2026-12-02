@@ -1,131 +1,182 @@
   /* ---------- brands ----------
      headline: plain-words offer. byPref overrides headline for a preference.
+     detail: extra line under the headline (package breakdown, how to claim).
      minDeposit / wager / expiry: the 3 plain bullets.
      safetyNet: string or null (shows green badge).
-     code: promo code to show + copy (null = hide).
-     todo: list of fields that are PLACEHOLDERS (get a red chip while showTodoMarks).
-     attrs: numeric offer attributes for automatic matching (bonusAmountMax €, freeSpins, cashbackPercent,
-            liveCasino, minDeposit €, noWager, fastPayout). See score() and README.
-     ctaUrl: tracker link (source: Google Sheet 'COM Tracker naming', row in `src`).               */
+     code: promo code to show + copy (null = hide). codeAuto: true = show
+       "Kodas pritaikomas automatiškai" and no copy button.
+     enabled: false drops the brand from matching and results in one line
+       (Taboobet: commercial may pull it for December — keep true for now).
+     deadline: "registration24h" = welcome bonus is only valid within 24h after
+       registration (honest copy, no fake landing-page countdown). null = none advertised.
+     todo: fields that are still unknown (red chip while showTodoMarks).
+     attrs: numeric offer attributes for automatic matching. See score() / README.
+     ctaUrl: tracker link.                                               */
   brands: {
     taboobet: {
       name: "Taboobet", initial: "T", color: "linear-gradient(145deg,#ff6a3d,#c2185b)",
-      tag: "Sveikinimo bonusas naujiems žaidėjams",
-      headline: "Sveikinimo bonusas iki 500 €",            // TODO amount
+      enabled: true,   // set to false to drop this brand in one line (December commercial decision pending)
+      deadline: null,
+      tag: "Sveikinimo bonusas ir cashback",
+      headline: "400% + 400 nemokamų sukimų už pirmą įnašą",
+      detail: "Plius iki 20% grąžinimo nuo prarastų įnašų.",
       byPref: {
-        live: "Sveikinimo bonusas iki 500 € live kazino stalams",   // TODO amount + confirm bonus usable on live games
-        slots: "Sveikinimo bonusas iki 500 € slotams"        // TODO amount
+        cashback: "Iki 20% grąžinimo nuo prarastų įnašų + 400% ir 400 FS už pirmą įnašą",
+        freespins: "400 nemokamų sukimų + 400% už pirmą įnašą",
+        slots: "400% + 400 nemokamų sukimų už pirmą įnašą",
+        live: "400% + 400 nemokamų sukimų už pirmą įnašą"
       },
-      minDeposit: "nuo 10 €",                              // TODO
-      wager: "bonusą reikia apžaisti 35 kartus, kol galėsi atsiimti laimėjimus",   // TODO
-      expiry: "7 dienas po aktyvavimo",                    // TODO
-      safetyNet: null,
-      code: null,                                          // tracker already carries loyaltyCode=GMBIGBONUS
-      todo: ["headline", "minDeposit", "wager", "expiry", "live-eligibility", "attrs.bonusAmountMax", "attrs.freeSpins", "attrs.liveCasino", "attrs.minDeposit"],
-      attrs: {  // numeric offer attributes used by the matcher (see score() / README)
-        bonusAmountMax: 500,   // TODO confirm amount
-        freeSpins: 0,          // TODO unknown
-        cashbackPercent: 0,
-        liveCasino: true,      // TODO confirm bonus is usable on live tables
-        minDeposit: 10,        // TODO
+      minDeposit: "patikrink pas operatorių",
+      wager: "patikrink pas operatorių",
+      expiry: "galiojimą patikrink pas operatorių",
+      safetyNet: "Iki 20% grąžinimo nuo prarastų įnašų",
+      code: null,
+      codeAuto: true,   // GMBIGBONUS is filled by the tracker; do not ask the user to copy it
+      todo: ["minDeposit", "wager", "attrs.bonusAmountMax", "attrs.liveCasino", "attrs.minDeposit"],
+      attrs: {
+        bonusAmountMax: 0,          // 400% of 1st deposit — euro cap not given
+        freeSpins: 400,
+        freeSpinsFirstDeposit: 400,
+        cashbackPercent: 20,
+        cashbackNoWager: false,     // CB wagering not given
+        liveCasino: false,          // not confirmed — do not boost live matches
+        minDeposit: 0,              // unknown: passes the deposit filter
         noWager: false,
         fastPayout: false
       },
-      ctaUrl: "https://taboo777.com/txixtjpmy?loyaltyCode=GMBIGBONUS",   // src: sheet row 198 (LUCKY GURU leads / LUCKY_LP_email)
-      src: "sheet r198"
+      ctaUrl: "https://taboo777.com/txixtjpmy?loyaltyCode=GMBIGBONUS",
+      src: "sheet r198; offer: Kasparis Dec 2026"
     },
     pike: {
       name: "Pike Casino", initial: "P", color: "linear-gradient(145deg,#2fd6ff,#3b5bff)",
-      tag: "Su apsauga nuo pralaimėjimų",
-      headline: "20% atgal nuo pralaimėjimų",
-      byPref: { cashback: "20% atgal nuo pralaimėjimų" },
-      minDeposit: "nuo 20 €",                              // TODO
-      wager: "grąžinamai sumai taikomas 1× peržaidimo reikalavimas",  // TODO
-      expiry: "7 dienas",                                  // TODO (cashback period / validity)
-      safetyNet: "20% atgal nuo pralaimėjimų",             // given by Kasparis
+      enabled: true,
+      deadline: "registration24h",
+      tag: "Sveikinimo paketas ir 20% atgal",
+      headline: "550% iki 3 682 € + 400 nemokamų sukimų",
+      // 3rd deposit (100%+100 FS) inferred from the 550% / 400 FS totals: 200+100+X+150=550, 100×4=400.
+      // Screenshot files were not available on the box to copy the 3rd line verbatim.
+      detail: "Per 4 įnašus: 1-as – 200% + 100 FS, 2-as – 100% + 100 FS, 3-ias – 100% + 100 FS, 4-as – 150% + 100 FS. Bonusas priskiriamas automatiškai.",
+      byPref: {
+        cashback: "20% atgal nuo pralaimėjimų (10% kasdien + 10% kas savaitę)",
+        freespins: "400 nemokamų sukimų + 550% iki 3 682 €",
+        slots: "550% iki 3 682 € + 400 nemokamų sukimų",
+        live: "550% iki 3 682 € + 400 nemokamų sukimų"
+      },
+      minDeposit: "nuo 10 €",
+      wager: "Grąžinimą gali atsiimti be peržaidimo. Sveikinimo bonuso peržaidimą patikrink pas operatorių.",
+      expiry: "sveikinimo bonusas galioja 24 val. po registracijos",
+      safetyNet: "20% atgal nuo pralaimėjimų – 10% kasdien ir 10% kas savaitę, atsiimti galima be peržaidimo",
       code: null,
-      todo: ["minDeposit", "wager", "expiry", "cashback-period-cap", "attrs.minDeposit", "attrs.bonusAmountMax", "attrs.freeSpins", "attrs.liveCasino"],
+      todo: ["wager-welcome", "attrs.liveCasino"],  // welcome-bonus wagering not given; cashback is no-wager
       attrs: {
-        bonusAmountMax: 0,     // TODO unknown welcome bonus besides cashback
-        freeSpins: 0,          // TODO
-        cashbackPercent: 20,   // given by Kasparis
-        liveCasino: false,     // TODO
-        minDeposit: 20,        // TODO
+        bonusAmountMax: 3682,
+        freeSpins: 400,
+        freeSpinsFirstDeposit: 100,
+        cashbackPercent: 20,
+        cashbackNoWager: true,
+        liveCasino: false,
+        minDeposit: 10,
         noWager: false,
         fastPayout: false
       },
-      mascot: "cat",                                       // cashback / safety-net mascot
-      ctaUrl: "https://pikecasinos.com/afbct7kbcj",         // src: sheet row 201 (LUCKY GURU leads / LUCKY_LP_email)
-      src: "sheet r201"
+      mascot: "cat",
+      ctaUrl: "https://pikecasinos.com/afbct7kbcj",
+      src: "sheet r201; offer: Kasparis Dec 2026"
     },
     spinhub: {
       name: "Spinhub", initial: "S", color: "linear-gradient(145deg,#a24bff,#5b2bd8)",
-      tag: "Daug sukimų pradžiai",
-      headline: "Iki 4000 € + 150 nemokamų sukimų",         // from wheel brief (code GIFTS); re-confirm
-      byPref: { freespins: "150 nemokamų sukimų + iki 4000 € bonusas", slots: "Iki 4000 € + 150 nemokamų sukimų" },
-      minDeposit: "nuo 20 €",                              // TODO
-      wager: "bonusą reikia apžaisti 40 kartų",            // TODO
-      expiry: "7 dienas po aktyvavimo",                    // TODO
+      enabled: true,
+      deadline: null,
+      tag: "Pradžios paketas",
+      headline: "300% iki 1 500 € + 100 nemokamų sukimų",
+      detail: "",
+      byPref: {
+        freespins: "100 nemokamų sukimų + 300% iki 1 500 €",
+        slots: "300% iki 1 500 € + 100 nemokamų sukimų"
+      },
+      minDeposit: "patikrink pas operatorių",
+      wager: "patikrink pas operatorių",
+      expiry: "galiojimą patikrink pas operatorių",
       safetyNet: null,
-      code: "GIFTS",                                       // from wheel brief (LT promo code)
-      todo: ["minDeposit", "wager", "expiry", "confirm-offer-for-this-tracker", "attrs.minDeposit", "attrs.liveCasino"],
+      code: null,                 // previous GIFTS / 4000€+150 FS offer withdrawn
+      todo: ["minDeposit", "wager", "attrs.minDeposit", "attrs.liveCasino"],
       attrs: {
-        bonusAmountMax: 4000,  // from wheel brief; re-confirm for this tracker
-        freeSpins: 150,        // from wheel brief; re-confirm
+        bonusAmountMax: 1500,
+        freeSpins: 100,
+        freeSpinsFirstDeposit: 100,
         cashbackPercent: 0,
-        liveCasino: false,     // TODO
-        minDeposit: 20,        // TODO
+        cashbackNoWager: false,
+        liveCasino: false,
+        minDeposit: 0,            // unknown: passes the deposit filter
         noWager: false,
         fastPayout: false
       },
-      ctaUrl: "https://on.spinhub100.com/promoRedirect?key=ej0xMzUyNTU2NCZsPTEzNTI1MDA3JnA9NjU1NA%3D%3D",   // src: sheet row 206 (LUCKY_LT_email)
-      src: "sheet r206; offer+code: wheel brief"
+      ctaUrl: "https://on.spinhub100.com/promoRedirect?key=ej0xMzUyNTU2NCZsPTEzNTI1MDA3JnA9NjU1NA%3D%3D",
+      src: "sheet r206; offer: Kasparis Dec 2026 (starter pack 300%/1500€+100 FS; old 4000€+150 FS / GIFTS removed)"
     },
     sweetsino: {
       name: "Sweetsino", initial: "S", color: "linear-gradient(145deg,#ff7ab8,#ff3d81)",
-      tag: "Slotų gerbėjams",
-      headline: "Iki 300 € + 100 nemokamų sukimų",          // from wheel brief (code SWEET); re-confirm
-      byPref: {},
-      minDeposit: "nuo 10 €",                              // TODO
-      wager: "bonusą reikia apžaisti 35 kartus",            // TODO
-      expiry: "7 dienas po aktyvavimo",                    // TODO
-      safetyNet: null,
-      code: "SWEET",                                       // from wheel brief
-      todo: ["minDeposit", "wager", "expiry", "confirm-offer-for-this-tracker", "attrs.minDeposit", "attrs.liveCasino"],
+      enabled: true,
+      deadline: null,
+      tag: "Be peržaidimo reikalavimo",
+      headline: "100% iki 300 € + 100 nemokamų sukimų be peržaidimo",
+      detail: "Kodą SWEET įvesk prieš pirmą įnašą. Yra ir standartinis sveikinimo bonusas iki 500 € – pasirinkti gali tik vieną.",
+      byPref: {
+        freespins: "100 nemokamų sukimų be peržaidimo + 100% iki 300 €",
+        slots: "100% iki 300 € + 100 nemokamų sukimų be peržaidimo",
+        cashback: "100% iki 300 € + 100 FS be peržaidimo (arba standartinis bonusas iki 500 €)"
+      },
+      minDeposit: "patikrink pas operatorių",
+      wager: "peržaidimo reikalavimo nėra",
+      expiry: "galiojimą patikrink pas operatorių",
+      safetyNet: "Sukimai ir bonusas – be peržaidimo",
+      code: "SWEET",
+      todo: ["minDeposit", "attrs.minDeposit", "attrs.liveCasino"],
       attrs: {
-        bonusAmountMax: 300,   // from wheel brief; re-confirm for this tracker
-        freeSpins: 100,        // from wheel brief; re-confirm
+        bonusAmountMax: 300,      // featured wager-free pack (alt welcome up to 500 € is not scored)
+        freeSpins: 100,
+        freeSpinsFirstDeposit: 100,
         cashbackPercent: 0,
-        liveCasino: false,     // TODO
-        minDeposit: 10,        // TODO
-        noWager: false,
+        cashbackNoWager: false,
+        liveCasino: false,
+        minDeposit: 0,            // unknown: passes the deposit filter
+        noWager: true,
         fastPayout: false
       },
-      ctaUrl: "https://record.wolfyaffiliates.com/_Sgq1QREFX3D0IgYKf5j8xmNd7ZgqdRLk/20/",   // src: sheet row 203 (LUCKY_LT_email)
-      src: "sheet r203; offer+code: wheel brief"
+      ctaUrl: "https://record.wolfyaffiliates.com/_Sgq1QREFX3D0IgYKf5j8xmNd7ZgqdRLk/20/",
+      src: "sheet r203; offer: Kasparis Dec 2026"
     },
     hercules: {
       name: "Hercules Casino", initial: "H", color: "linear-gradient(145deg,#ffb347,#e0561b)",
+      enabled: true,
+      deadline: null,
       tag: "Be peržaidimo reikalavimo",
-      headline: "Premija be peržaidimo reikalavimo",        // from wheel brief; exact amount TODO
-      byPref: {},
-      minDeposit: "nuo 20 €",                              // TODO
-      wager: "peržaidimo reikalavimo nėra",                // from wheel brief ("premija be peržaidimo")
-      expiry: "7 dienas po aktyvavimo",                    // TODO
-      safetyNet: null,
-      code: null,
-      todo: ["headline-amount", "minDeposit", "expiry", "attrs.bonusAmountMax", "attrs.minDeposit", "attrs.fastPayout", "attrs.liveCasino"],
-      attrs: {
-        bonusAmountMax: 0,     // TODO exact bonus amount unknown ("premija be peržaidimo")
-        freeSpins: 0,
-        cashbackPercent: 0,
-        liveCasino: false,     // TODO
-        minDeposit: 20,        // TODO
-        noWager: true,         // from wheel brief
-        fastPayout: false      // TODO
+      headline: "300% iki 1 000 € + 150 nemokamų sukimų be peržaidimo",
+      detail: "Per 3 įnašus: 1-as – 100% iki 300 € + 50 FS, 2-as – 75% iki 400 € + 50 FS, 3-ias – 125% iki 300 € + 50 FS. Sukimai – Book of Zeus. Bonusą pasirink pats prie įnašo („Add bonus“).",
+      byPref: {
+        freespins: "150 nemokamų sukimų (Book of Zeus) + 300% iki 1 000 € be peržaidimo",
+        slots: "300% iki 1 000 € + 150 FS be peržaidimo",
+        cashback: "300% iki 1 000 € + 150 FS be peržaidimo"
       },
-      ctaUrl: "http://record.wizardaffiliates.com/_BEEtY8TaSwPBkgpoV0de5mNd7ZgqdRLk/30/",   // src: sheet row 199 (LUCKY_LP_email)
-      src: "sheet r199; no-wagering: wheel brief"
+      minDeposit: "nuo 20 €",
+      wager: "peržaidimo reikalavimo nėra",
+      expiry: "galiojimą patikrink pas operatorių",
+      safetyNet: "Bonusas ir sukimai – be peržaidimo",
+      code: null,
+      todo: ["attrs.liveCasino"],
+      attrs: {
+        bonusAmountMax: 1000,
+        freeSpins: 150,
+        freeSpinsFirstDeposit: 50,
+        cashbackPercent: 0,
+        cashbackNoWager: false,
+        liveCasino: false,
+        minDeposit: 20,
+        noWager: true,
+        fastPayout: false
+      },
+      ctaUrl: "https://record.wizardaffiliates.com/_BEEtY8TaSwPBkgpoV0de5mNd7ZgqdRLk/30/",
+      src: "sheet r199; offer: Kasparis Dec 2026; https (http tracker returned 500)"
     }
   },
 

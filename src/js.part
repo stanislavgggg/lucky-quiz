@@ -52,7 +52,14 @@
 
   /* Attribute-based matcher. See README "Matching".
      likes (swipe) pick the offer dimension; prio reinforces it; minDeposit is a hard
-     filter when at least one brand fits the chosen start amount. Ties: brandOrder. */
+     filter when at least one brand fits the chosen start amount (unknown min = 0 = always fits).
+     Disabled brands (enabled:false) are skipped. Ties: brandOrder. */
+  function activeKeys() {
+    return CONFIG.brandOrder.filter(function (k) {
+      var b = CONFIG.brands[k];
+      return b && b.enabled !== false;
+    });
+  }
   function score(a) {
     var likes = (a.likes && a.likes.length) ? a.likes.slice() : (a.pref ? [a.pref] : []);
     var prio = a.prio || "";
@@ -63,27 +70,30 @@
     var wantCash = likes.indexOf("cashback") !== -1 || prio === "safety";
     var wantLive = likes.indexOf("live") !== -1;
     var wantFast = prio === "fast";
+    var keys = activeKeys();
     var tot = {};
-    CONFIG.brandOrder.forEach(function (key) {
+    keys.forEach(function (key) {
       var at = (CONFIG.brands[key] && CONFIG.brands[key].attrs) || {};
       var s = 0;
-      if (wantFS) s += (at.freeSpins || 0) * 10;             // most free spins
-      if (wantBonus || wantSlots) s += (at.bonusAmountMax || 0) / 10; // highest bonus €
-      if (wantCash) s += (at.cashbackPercent || 0) * 50;     // highest cashback %
+      if (wantFS) s += (at.freeSpins || 0) * 10 + (at.freeSpinsFirstDeposit || 0) * 3;
+      if (wantBonus || wantSlots) s += (at.bonusAmountMax || 0) / 10;
+      if (wantCash) {
+        s += (at.cashbackPercent || 0) * 50;
+        if (at.cashbackNoWager) s += 200;   // Pike: cashback withdrawable without wagering
+        if (at.noWager) s += 180;           // Hercules / Sweetsino: wager-free welcome
+      }
       if (wantLive && at.liveCasino) s += 1000 + (at.bonusAmountMax || 0) / 20;
-      if (wantFast) { if (at.noWager) s += 200; if (at.fastPayout) s += 120; }
+      if (wantFast) { if (at.noWager) s += 200 + (at.bonusAmountMax || 0) / 20; if (at.fastPayout) s += 120; }
       tot[key] = s;
     });
-    var ranked = CONFIG.brandOrder.slice().sort(function (x, y) {
+    var ranked = keys.slice().sort(function (x, y) {
       return tot[y] - tot[x] || CONFIG.brandOrder.indexOf(x) - CONFIG.brandOrder.indexOf(y);
     });
     var fitting = ranked.filter(function (key) {
       var minD = ((CONFIG.brands[key].attrs) || {}).minDeposit || 0;
       return !amount || !minD || minD <= amount;
     });
-    // Hard filter: if at least one brand's min deposit fits the chosen amount, pick from those first.
     var picked = (fitting.length ? fitting : ranked).slice();
-    // Runner-up: next fitting brand, else next overall (so "kitas variantas" is never empty).
     if (fitting.length && fitting.length < ranked.length) {
       ranked.forEach(function (k) { if (picked.indexOf(k) === -1) picked.push(k); });
     }
@@ -357,16 +367,27 @@
     $("rName").textContent = b.name; $("rTag").textContent = b.tag || "";
     $("rPct").textContent = (isAlt ? state.altPct : state.pct) + "% 💘"; $("rPct").title = T.pctLabel;
     $("rHead").innerHTML = esc((b.byPref && b.byPref[pref]) || b.headline) + todoChip(td("headline"));
+    var det = $("rDetail");
+    if (b.detail) { det.hidden = false; det.textContent = b.detail; } else { det.hidden = true; det.textContent = ""; }
     $("rBul").innerHTML = [["💶", T.lblMin, b.minDeposit, td("minDeposit")], ["🔁", T.lblWager, b.wager, td("wager")], ["⏳", T.lblExpiry, b.expiry, td("expiry")]]
       .map(function (r, i) { return row(i, r[0], r[1], r[2], r[3]); }).join("");
     $("rSafe").hidden = !b.safetyNet;
     if (b.safetyNet) { $("rSafeL").textContent = T.lblSafety; $("rSafeV").textContent = b.safetyNet; }
-    $("rCode").hidden = !b.code;
-    if (b.code) { $("rCodeV").textContent = b.code; $("rCopy").textContent = T.copy; }
+    var codeBox = $("rCode"), copyBtn = $("rCopy");
+    if (b.codeAuto) {
+      codeBox.hidden = false; codeBox.classList.add("auto");
+      $("rCodeL").textContent = T.lblCode; $("rCodeV").textContent = T.codeAuto; copyBtn.hidden = true;
+    } else if (b.code) {
+      codeBox.hidden = false; codeBox.classList.remove("auto");
+      $("rCodeL").textContent = T.lblCode; $("rCodeV").textContent = b.code; copyBtn.hidden = false; copyBtn.textContent = T.copy;
+    } else {
+      codeBox.hidden = true; codeBox.classList.remove("auto"); copyBtn.hidden = true;
+    }
     $("rCta").setAttribute("href", buildUrl(b)); $("rCta").setAttribute("data-brand", key);
     $("altBtn").textContent = isAlt ? T.altBack : T.alt;
     $("altBtn").hidden = !state.result.second;
     applyResultMascot(key);
+    tick();
     if (CONFIG.showTodoMarks && b.todo && b.todo.length) { try { console.warn("[TODO placeholders] " + b.name + ":", b.todo.join(", ")); } catch (e) {} }
   }
   function setLocked(locked) {
@@ -394,11 +415,19 @@
   }
   $("lockBtn").addEventListener("click", unlock);
   function tick() {
-    var left = deadline - Date.now(), cd = $("rCd");
-    if (left <= 0) { cd.classList.add("over"); $("rCdL").textContent = T.cdOver; clearInterval(cdTimer); return; }
-    cd.classList.remove("over"); $("rCdL").textContent = T.cdLabel;
-    var s = Math.floor(left / 1000), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), sec = s % 60, p = function (n) { return (n < 10 ? "0" : "") + n; };
-    $("cdH").textContent = p(h); $("cdM").textContent = p(m); $("cdS").textContent = p(sec);
+    var cd = $("rCd"), tm = cd.querySelector(".tm");
+    var key = state.showingAlt ? (state.result && state.result.second) : (state.result && state.result.first);
+    var b = (key && CONFIG.brands[key]) || {};
+    // Honest deadline only: Pike welcome is valid within 24h after registration.
+    // No ticking "reserved on this landing" clock — that would be a fake window.
+    if (b.deadline === "registration24h") {
+      cd.hidden = false; cd.classList.add("plain"); cd.classList.remove("over");
+      $("rCdL").textContent = T.cdReg24;
+      if (tm) tm.hidden = true;
+      return;
+    }
+    cd.hidden = true;
+    if (tm) tm.hidden = true;
   }
   $("altBtn").addEventListener("click", function () {
     state.showingAlt = !state.showingAlt;

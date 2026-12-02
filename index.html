@@ -251,6 +251,11 @@ main{flex:1;display:flex;flex-direction:column;position:relative}
 .btag{margin-top:3px;font-size:12.5px;font-weight:800;color:#555}
 .match-chip{white-space:nowrap;margin-left:auto;align-self:flex-start;background:var(--lime);border:3px solid var(--ink);border-radius:12px;padding:4px 8px;font-family:var(--ff-h);font-weight:900;font-size:12px;box-shadow:2px 2px 0 var(--ink);transform:rotate(4deg)}
 .headline{position:relative;margin-top:16px;font-size:clamp(25px,7.6vw,36px);line-height:1.04;text-align:left;filter:drop-shadow(2px 0 0 var(--ink)) drop-shadow(-2px 0 0 var(--ink)) drop-shadow(0 -2px 0 var(--ink)) drop-shadow(0 2px 0 var(--ink)) drop-shadow(0 4px 0 var(--pink))}
+.detail{position:relative;margin-top:10px;font-size:clamp(13px,3.6vw,15px);font-weight:700;line-height:1.4;color:var(--ink)}
+.code.auto button{display:none}
+.cdb.plain .tm{display:none}
+.cdb.plain{gap:0;padding:14px 16px}
+.cdb.plain .lbl{font-size:14px;line-height:1.35}
 .bullets{position:relative;margin-top:16px;display:flex;flex-direction:column;gap:9px;list-style:none}
 .bullets li{display:flex;gap:11px;align-items:flex-start;padding:10px 11px;border:3px solid var(--ink);border-radius:16px;background:#f4f7ff}
 .bullets li:nth-child(2){background:#fff7d0}.bullets li:nth-child(3){background:#ffe6f3}
@@ -400,6 +405,7 @@ main{flex:1;display:flex;flex-direction:column;position:relative}
           <div class="mpeek" id="rMascot" hidden><span class="mq" id="rMascotQ"></span><div class="wrap"><div class="floaty"><img class="cut" id="rMascotImg" alt="" decoding="async"></div></div></div>
           <div class="bhead"><div class="blogo" id="rLogo"></div><div><div class="bname" id="rName"></div><div class="btag" id="rTag"></div></div><div class="match-chip" id="rPct"></div></div>
           <div class="headline chrome" id="rHead"></div>
+          <p class="detail" id="rDetail" hidden></p>
           <ul class="bullets" id="rBul"></ul>
           <div class="safety" id="rSafe" hidden><div class="si" aria-hidden="true">🛡️</div><div><b id="rSafeL"></b><span id="rSafeV"></span></div></div>
           <div class="code" id="rCode" hidden><div><small id="rCodeL"></small><strong id="rCodeV"></strong></div><button type="button" id="rCopy"></button></div>
@@ -502,8 +508,10 @@ var CONFIG = {
     lblExpiry: "Galioja",
     lblSafety: "Apsauga",
     lblCode: "Bonuso kodas", copy: "Kopijuoti", copied: "Nukopijuota ✓",
-    cdLabel: "Šis pasiūlymas tau rezervuotas dar",
+    codeAuto: "Kodas pritaikomas automatiškai",
+    cdLabel: "Šis pasiūlymas tau rezervuotas dar",   // unused: no visit-based reservation window
     cdOver: "Pasiūlymo rezervacija baigėsi – sąlygas patikrink pas operatorių.",
+    cdReg24: "Sveikinimo bonusas galioja 24 val. po registracijos",
     cta: "Pasiimti bonusą",
     ctaNote: "Atsidarys partnerio svetainė. Sąlygos – pas operatorių, jos gali keistis.",
     alt: "Kitas variantas →",
@@ -545,132 +553,183 @@ var CONFIG = {
 
   /* ---------- brands ----------
      headline: plain-words offer. byPref overrides headline for a preference.
+     detail: extra line under the headline (package breakdown, how to claim).
      minDeposit / wager / expiry: the 3 plain bullets.
      safetyNet: string or null (shows green badge).
-     code: promo code to show + copy (null = hide).
-     todo: list of fields that are PLACEHOLDERS (get a red chip while showTodoMarks).
-     attrs: numeric offer attributes for automatic matching (bonusAmountMax €, freeSpins, cashbackPercent,
-            liveCasino, minDeposit €, noWager, fastPayout). See score() and README.
-     ctaUrl: tracker link (source: Google Sheet 'COM Tracker naming', row in `src`).               */
+     code: promo code to show + copy (null = hide). codeAuto: true = show
+       "Kodas pritaikomas automatiškai" and no copy button.
+     enabled: false drops the brand from matching and results in one line
+       (Taboobet: commercial may pull it for December — keep true for now).
+     deadline: "registration24h" = welcome bonus is only valid within 24h after
+       registration (honest copy, no fake landing-page countdown). null = none advertised.
+     todo: fields that are still unknown (red chip while showTodoMarks).
+     attrs: numeric offer attributes for automatic matching. See score() / README.
+     ctaUrl: tracker link.                                               */
   brands: {
     taboobet: {
       name: "Taboobet", initial: "T", color: "linear-gradient(145deg,#ff6a3d,#c2185b)",
-      tag: "Sveikinimo bonusas naujiems žaidėjams",
-      headline: "Sveikinimo bonusas iki 500 €",            // TODO amount
+      enabled: true,   // set to false to drop this brand in one line (December commercial decision pending)
+      deadline: null,
+      tag: "Sveikinimo bonusas ir cashback",
+      headline: "400% + 400 nemokamų sukimų už pirmą įnašą",
+      detail: "Plius iki 20% grąžinimo nuo prarastų įnašų.",
       byPref: {
-        live: "Sveikinimo bonusas iki 500 € live kazino stalams",   // TODO amount + confirm bonus usable on live games
-        slots: "Sveikinimo bonusas iki 500 € slotams"        // TODO amount
+        cashback: "Iki 20% grąžinimo nuo prarastų įnašų + 400% ir 400 FS už pirmą įnašą",
+        freespins: "400 nemokamų sukimų + 400% už pirmą įnašą",
+        slots: "400% + 400 nemokamų sukimų už pirmą įnašą",
+        live: "400% + 400 nemokamų sukimų už pirmą įnašą"
       },
-      minDeposit: "nuo 10 €",                              // TODO
-      wager: "bonusą reikia apžaisti 35 kartus, kol galėsi atsiimti laimėjimus",   // TODO
-      expiry: "7 dienas po aktyvavimo",                    // TODO
-      safetyNet: null,
-      code: null,                                          // tracker already carries loyaltyCode=GMBIGBONUS
-      todo: ["headline", "minDeposit", "wager", "expiry", "live-eligibility", "attrs.bonusAmountMax", "attrs.freeSpins", "attrs.liveCasino", "attrs.minDeposit"],
-      attrs: {  // numeric offer attributes used by the matcher (see score() / README)
-        bonusAmountMax: 500,   // TODO confirm amount
-        freeSpins: 0,          // TODO unknown
-        cashbackPercent: 0,
-        liveCasino: true,      // TODO confirm bonus is usable on live tables
-        minDeposit: 10,        // TODO
+      minDeposit: "patikrink pas operatorių",
+      wager: "patikrink pas operatorių",
+      expiry: "galiojimą patikrink pas operatorių",
+      safetyNet: "Iki 20% grąžinimo nuo prarastų įnašų",
+      code: null,
+      codeAuto: true,   // GMBIGBONUS is filled by the tracker; do not ask the user to copy it
+      todo: ["minDeposit", "wager", "attrs.bonusAmountMax", "attrs.liveCasino", "attrs.minDeposit"],
+      attrs: {
+        bonusAmountMax: 0,          // 400% of 1st deposit — euro cap not given
+        freeSpins: 400,
+        freeSpinsFirstDeposit: 400,
+        cashbackPercent: 20,
+        cashbackNoWager: false,     // CB wagering not given
+        liveCasino: false,          // not confirmed — do not boost live matches
+        minDeposit: 0,              // unknown: passes the deposit filter
         noWager: false,
         fastPayout: false
       },
-      ctaUrl: "https://taboo777.com/txixtjpmy?loyaltyCode=GMBIGBONUS",   // src: sheet row 198 (LUCKY GURU leads / LUCKY_LP_email)
-      src: "sheet r198"
+      ctaUrl: "https://taboo777.com/txixtjpmy?loyaltyCode=GMBIGBONUS",
+      src: "sheet r198; offer: Kasparis Dec 2026"
     },
     pike: {
       name: "Pike Casino", initial: "P", color: "linear-gradient(145deg,#2fd6ff,#3b5bff)",
-      tag: "Su apsauga nuo pralaimėjimų",
-      headline: "20% atgal nuo pralaimėjimų",
-      byPref: { cashback: "20% atgal nuo pralaimėjimų" },
-      minDeposit: "nuo 20 €",                              // TODO
-      wager: "grąžinamai sumai taikomas 1× peržaidimo reikalavimas",  // TODO
-      expiry: "7 dienas",                                  // TODO (cashback period / validity)
-      safetyNet: "20% atgal nuo pralaimėjimų",             // given by Kasparis
+      enabled: true,
+      deadline: "registration24h",
+      tag: "Sveikinimo paketas ir 20% atgal",
+      headline: "550% iki 3 682 € + 400 nemokamų sukimų",
+      // 3rd deposit (100%+100 FS) inferred from the 550% / 400 FS totals: 200+100+X+150=550, 100×4=400.
+      // Screenshot files were not available on the box to copy the 3rd line verbatim.
+      detail: "Per 4 įnašus: 1-as – 200% + 100 FS, 2-as – 100% + 100 FS, 3-ias – 100% + 100 FS, 4-as – 150% + 100 FS. Bonusas priskiriamas automatiškai.",
+      byPref: {
+        cashback: "20% atgal nuo pralaimėjimų (10% kasdien + 10% kas savaitę)",
+        freespins: "400 nemokamų sukimų + 550% iki 3 682 €",
+        slots: "550% iki 3 682 € + 400 nemokamų sukimų",
+        live: "550% iki 3 682 € + 400 nemokamų sukimų"
+      },
+      minDeposit: "nuo 10 €",
+      wager: "Grąžinimą gali atsiimti be peržaidimo. Sveikinimo bonuso peržaidimą patikrink pas operatorių.",
+      expiry: "sveikinimo bonusas galioja 24 val. po registracijos",
+      safetyNet: "20% atgal nuo pralaimėjimų – 10% kasdien ir 10% kas savaitę, atsiimti galima be peržaidimo",
       code: null,
-      todo: ["minDeposit", "wager", "expiry", "cashback-period-cap", "attrs.minDeposit", "attrs.bonusAmountMax", "attrs.freeSpins", "attrs.liveCasino"],
+      todo: ["wager-welcome", "attrs.liveCasino"],  // welcome-bonus wagering not given; cashback is no-wager
       attrs: {
-        bonusAmountMax: 0,     // TODO unknown welcome bonus besides cashback
-        freeSpins: 0,          // TODO
-        cashbackPercent: 20,   // given by Kasparis
-        liveCasino: false,     // TODO
-        minDeposit: 20,        // TODO
+        bonusAmountMax: 3682,
+        freeSpins: 400,
+        freeSpinsFirstDeposit: 100,
+        cashbackPercent: 20,
+        cashbackNoWager: true,
+        liveCasino: false,
+        minDeposit: 10,
         noWager: false,
         fastPayout: false
       },
-      mascot: "cat",                                       // cashback / safety-net mascot
-      ctaUrl: "https://pikecasinos.com/afbct7kbcj",         // src: sheet row 201 (LUCKY GURU leads / LUCKY_LP_email)
-      src: "sheet r201"
+      mascot: "cat",
+      ctaUrl: "https://pikecasinos.com/afbct7kbcj",
+      src: "sheet r201; offer: Kasparis Dec 2026"
     },
     spinhub: {
       name: "Spinhub", initial: "S", color: "linear-gradient(145deg,#a24bff,#5b2bd8)",
-      tag: "Daug sukimų pradžiai",
-      headline: "Iki 4000 € + 150 nemokamų sukimų",         // from wheel brief (code GIFTS); re-confirm
-      byPref: { freespins: "150 nemokamų sukimų + iki 4000 € bonusas", slots: "Iki 4000 € + 150 nemokamų sukimų" },
-      minDeposit: "nuo 20 €",                              // TODO
-      wager: "bonusą reikia apžaisti 40 kartų",            // TODO
-      expiry: "7 dienas po aktyvavimo",                    // TODO
+      enabled: true,
+      deadline: null,
+      tag: "Pradžios paketas",
+      headline: "300% iki 1 500 € + 100 nemokamų sukimų",
+      detail: "",
+      byPref: {
+        freespins: "100 nemokamų sukimų + 300% iki 1 500 €",
+        slots: "300% iki 1 500 € + 100 nemokamų sukimų"
+      },
+      minDeposit: "patikrink pas operatorių",
+      wager: "patikrink pas operatorių",
+      expiry: "galiojimą patikrink pas operatorių",
       safetyNet: null,
-      code: "GIFTS",                                       // from wheel brief (LT promo code)
-      todo: ["minDeposit", "wager", "expiry", "confirm-offer-for-this-tracker", "attrs.minDeposit", "attrs.liveCasino"],
+      code: null,                 // previous GIFTS / 4000€+150 FS offer withdrawn
+      todo: ["minDeposit", "wager", "attrs.minDeposit", "attrs.liveCasino"],
       attrs: {
-        bonusAmountMax: 4000,  // from wheel brief; re-confirm for this tracker
-        freeSpins: 150,        // from wheel brief; re-confirm
+        bonusAmountMax: 1500,
+        freeSpins: 100,
+        freeSpinsFirstDeposit: 100,
         cashbackPercent: 0,
-        liveCasino: false,     // TODO
-        minDeposit: 20,        // TODO
+        cashbackNoWager: false,
+        liveCasino: false,
+        minDeposit: 0,            // unknown: passes the deposit filter
         noWager: false,
         fastPayout: false
       },
-      ctaUrl: "https://on.spinhub100.com/promoRedirect?key=ej0xMzUyNTU2NCZsPTEzNTI1MDA3JnA9NjU1NA%3D%3D",   // src: sheet row 206 (LUCKY_LT_email)
-      src: "sheet r206; offer+code: wheel brief"
+      ctaUrl: "https://on.spinhub100.com/promoRedirect?key=ej0xMzUyNTU2NCZsPTEzNTI1MDA3JnA9NjU1NA%3D%3D",
+      src: "sheet r206; offer: Kasparis Dec 2026 (starter pack 300%/1500€+100 FS; old 4000€+150 FS / GIFTS removed)"
     },
     sweetsino: {
       name: "Sweetsino", initial: "S", color: "linear-gradient(145deg,#ff7ab8,#ff3d81)",
-      tag: "Slotų gerbėjams",
-      headline: "Iki 300 € + 100 nemokamų sukimų",          // from wheel brief (code SWEET); re-confirm
-      byPref: {},
-      minDeposit: "nuo 10 €",                              // TODO
-      wager: "bonusą reikia apžaisti 35 kartus",            // TODO
-      expiry: "7 dienas po aktyvavimo",                    // TODO
-      safetyNet: null,
-      code: "SWEET",                                       // from wheel brief
-      todo: ["minDeposit", "wager", "expiry", "confirm-offer-for-this-tracker", "attrs.minDeposit", "attrs.liveCasino"],
+      enabled: true,
+      deadline: null,
+      tag: "Be peržaidimo reikalavimo",
+      headline: "100% iki 300 € + 100 nemokamų sukimų be peržaidimo",
+      detail: "Kodą SWEET įvesk prieš pirmą įnašą. Yra ir standartinis sveikinimo bonusas iki 500 € – pasirinkti gali tik vieną.",
+      byPref: {
+        freespins: "100 nemokamų sukimų be peržaidimo + 100% iki 300 €",
+        slots: "100% iki 300 € + 100 nemokamų sukimų be peržaidimo",
+        cashback: "100% iki 300 € + 100 FS be peržaidimo (arba standartinis bonusas iki 500 €)"
+      },
+      minDeposit: "patikrink pas operatorių",
+      wager: "peržaidimo reikalavimo nėra",
+      expiry: "galiojimą patikrink pas operatorių",
+      safetyNet: "Sukimai ir bonusas – be peržaidimo",
+      code: "SWEET",
+      todo: ["minDeposit", "attrs.minDeposit", "attrs.liveCasino"],
       attrs: {
-        bonusAmountMax: 300,   // from wheel brief; re-confirm for this tracker
-        freeSpins: 100,        // from wheel brief; re-confirm
+        bonusAmountMax: 300,      // featured wager-free pack (alt welcome up to 500 € is not scored)
+        freeSpins: 100,
+        freeSpinsFirstDeposit: 100,
         cashbackPercent: 0,
-        liveCasino: false,     // TODO
-        minDeposit: 10,        // TODO
-        noWager: false,
+        cashbackNoWager: false,
+        liveCasino: false,
+        minDeposit: 0,            // unknown: passes the deposit filter
+        noWager: true,
         fastPayout: false
       },
-      ctaUrl: "https://record.wolfyaffiliates.com/_Sgq1QREFX3D0IgYKf5j8xmNd7ZgqdRLk/20/",   // src: sheet row 203 (LUCKY_LT_email)
-      src: "sheet r203; offer+code: wheel brief"
+      ctaUrl: "https://record.wolfyaffiliates.com/_Sgq1QREFX3D0IgYKf5j8xmNd7ZgqdRLk/20/",
+      src: "sheet r203; offer: Kasparis Dec 2026"
     },
     hercules: {
       name: "Hercules Casino", initial: "H", color: "linear-gradient(145deg,#ffb347,#e0561b)",
+      enabled: true,
+      deadline: null,
       tag: "Be peržaidimo reikalavimo",
-      headline: "Premija be peržaidimo reikalavimo",        // from wheel brief; exact amount TODO
-      byPref: {},
-      minDeposit: "nuo 20 €",                              // TODO
-      wager: "peržaidimo reikalavimo nėra",                // from wheel brief ("premija be peržaidimo")
-      expiry: "7 dienas po aktyvavimo",                    // TODO
-      safetyNet: null,
-      code: null,
-      todo: ["headline-amount", "minDeposit", "expiry", "attrs.bonusAmountMax", "attrs.minDeposit", "attrs.fastPayout", "attrs.liveCasino"],
-      attrs: {
-        bonusAmountMax: 0,     // TODO exact bonus amount unknown ("premija be peržaidimo")
-        freeSpins: 0,
-        cashbackPercent: 0,
-        liveCasino: false,     // TODO
-        minDeposit: 20,        // TODO
-        noWager: true,         // from wheel brief
-        fastPayout: false      // TODO
+      headline: "300% iki 1 000 € + 150 nemokamų sukimų be peržaidimo",
+      detail: "Per 3 įnašus: 1-as – 100% iki 300 € + 50 FS, 2-as – 75% iki 400 € + 50 FS, 3-ias – 125% iki 300 € + 50 FS. Sukimai – Book of Zeus. Bonusą pasirink pats prie įnašo („Add bonus“).",
+      byPref: {
+        freespins: "150 nemokamų sukimų (Book of Zeus) + 300% iki 1 000 € be peržaidimo",
+        slots: "300% iki 1 000 € + 150 FS be peržaidimo",
+        cashback: "300% iki 1 000 € + 150 FS be peržaidimo"
       },
-      ctaUrl: "http://record.wizardaffiliates.com/_BEEtY8TaSwPBkgpoV0de5mNd7ZgqdRLk/30/",   // src: sheet row 199 (LUCKY_LP_email)
-      src: "sheet r199; no-wagering: wheel brief"
+      minDeposit: "nuo 20 €",
+      wager: "peržaidimo reikalavimo nėra",
+      expiry: "galiojimą patikrink pas operatorių",
+      safetyNet: "Bonusas ir sukimai – be peržaidimo",
+      code: null,
+      todo: ["attrs.liveCasino"],
+      attrs: {
+        bonusAmountMax: 1000,
+        freeSpins: 150,
+        freeSpinsFirstDeposit: 50,
+        cashbackPercent: 0,
+        cashbackNoWager: false,
+        liveCasino: false,
+        minDeposit: 20,
+        noWager: true,
+        fastPayout: false
+      },
+      ctaUrl: "https://record.wizardaffiliates.com/_BEEtY8TaSwPBkgpoV0de5mNd7ZgqdRLk/30/",
+      src: "sheet r199; offer: Kasparis Dec 2026; https (http tracker returned 500)"
     }
   },
 
@@ -744,7 +803,14 @@ var CONFIG = {
 
   /* Attribute-based matcher. See README "Matching".
      likes (swipe) pick the offer dimension; prio reinforces it; minDeposit is a hard
-     filter when at least one brand fits the chosen start amount. Ties: brandOrder. */
+     filter when at least one brand fits the chosen start amount (unknown min = 0 = always fits).
+     Disabled brands (enabled:false) are skipped. Ties: brandOrder. */
+  function activeKeys() {
+    return CONFIG.brandOrder.filter(function (k) {
+      var b = CONFIG.brands[k];
+      return b && b.enabled !== false;
+    });
+  }
   function score(a) {
     var likes = (a.likes && a.likes.length) ? a.likes.slice() : (a.pref ? [a.pref] : []);
     var prio = a.prio || "";
@@ -755,27 +821,30 @@ var CONFIG = {
     var wantCash = likes.indexOf("cashback") !== -1 || prio === "safety";
     var wantLive = likes.indexOf("live") !== -1;
     var wantFast = prio === "fast";
+    var keys = activeKeys();
     var tot = {};
-    CONFIG.brandOrder.forEach(function (key) {
+    keys.forEach(function (key) {
       var at = (CONFIG.brands[key] && CONFIG.brands[key].attrs) || {};
       var s = 0;
-      if (wantFS) s += (at.freeSpins || 0) * 10;             // most free spins
-      if (wantBonus || wantSlots) s += (at.bonusAmountMax || 0) / 10; // highest bonus €
-      if (wantCash) s += (at.cashbackPercent || 0) * 50;     // highest cashback %
+      if (wantFS) s += (at.freeSpins || 0) * 10 + (at.freeSpinsFirstDeposit || 0) * 3;
+      if (wantBonus || wantSlots) s += (at.bonusAmountMax || 0) / 10;
+      if (wantCash) {
+        s += (at.cashbackPercent || 0) * 50;
+        if (at.cashbackNoWager) s += 200;   // Pike: cashback withdrawable without wagering
+        if (at.noWager) s += 180;           // Hercules / Sweetsino: wager-free welcome
+      }
       if (wantLive && at.liveCasino) s += 1000 + (at.bonusAmountMax || 0) / 20;
-      if (wantFast) { if (at.noWager) s += 200; if (at.fastPayout) s += 120; }
+      if (wantFast) { if (at.noWager) s += 200 + (at.bonusAmountMax || 0) / 20; if (at.fastPayout) s += 120; }
       tot[key] = s;
     });
-    var ranked = CONFIG.brandOrder.slice().sort(function (x, y) {
+    var ranked = keys.slice().sort(function (x, y) {
       return tot[y] - tot[x] || CONFIG.brandOrder.indexOf(x) - CONFIG.brandOrder.indexOf(y);
     });
     var fitting = ranked.filter(function (key) {
       var minD = ((CONFIG.brands[key].attrs) || {}).minDeposit || 0;
       return !amount || !minD || minD <= amount;
     });
-    // Hard filter: if at least one brand's min deposit fits the chosen amount, pick from those first.
     var picked = (fitting.length ? fitting : ranked).slice();
-    // Runner-up: next fitting brand, else next overall (so "kitas variantas" is never empty).
     if (fitting.length && fitting.length < ranked.length) {
       ranked.forEach(function (k) { if (picked.indexOf(k) === -1) picked.push(k); });
     }
@@ -1049,16 +1118,27 @@ var CONFIG = {
     $("rName").textContent = b.name; $("rTag").textContent = b.tag || "";
     $("rPct").textContent = (isAlt ? state.altPct : state.pct) + "% 💘"; $("rPct").title = T.pctLabel;
     $("rHead").innerHTML = esc((b.byPref && b.byPref[pref]) || b.headline) + todoChip(td("headline"));
+    var det = $("rDetail");
+    if (b.detail) { det.hidden = false; det.textContent = b.detail; } else { det.hidden = true; det.textContent = ""; }
     $("rBul").innerHTML = [["💶", T.lblMin, b.minDeposit, td("minDeposit")], ["🔁", T.lblWager, b.wager, td("wager")], ["⏳", T.lblExpiry, b.expiry, td("expiry")]]
       .map(function (r, i) { return row(i, r[0], r[1], r[2], r[3]); }).join("");
     $("rSafe").hidden = !b.safetyNet;
     if (b.safetyNet) { $("rSafeL").textContent = T.lblSafety; $("rSafeV").textContent = b.safetyNet; }
-    $("rCode").hidden = !b.code;
-    if (b.code) { $("rCodeV").textContent = b.code; $("rCopy").textContent = T.copy; }
+    var codeBox = $("rCode"), copyBtn = $("rCopy");
+    if (b.codeAuto) {
+      codeBox.hidden = false; codeBox.classList.add("auto");
+      $("rCodeL").textContent = T.lblCode; $("rCodeV").textContent = T.codeAuto; copyBtn.hidden = true;
+    } else if (b.code) {
+      codeBox.hidden = false; codeBox.classList.remove("auto");
+      $("rCodeL").textContent = T.lblCode; $("rCodeV").textContent = b.code; copyBtn.hidden = false; copyBtn.textContent = T.copy;
+    } else {
+      codeBox.hidden = true; codeBox.classList.remove("auto"); copyBtn.hidden = true;
+    }
     $("rCta").setAttribute("href", buildUrl(b)); $("rCta").setAttribute("data-brand", key);
     $("altBtn").textContent = isAlt ? T.altBack : T.alt;
     $("altBtn").hidden = !state.result.second;
     applyResultMascot(key);
+    tick();
     if (CONFIG.showTodoMarks && b.todo && b.todo.length) { try { console.warn("[TODO placeholders] " + b.name + ":", b.todo.join(", ")); } catch (e) {} }
   }
   function setLocked(locked) {
@@ -1086,11 +1166,19 @@ var CONFIG = {
   }
   $("lockBtn").addEventListener("click", unlock);
   function tick() {
-    var left = deadline - Date.now(), cd = $("rCd");
-    if (left <= 0) { cd.classList.add("over"); $("rCdL").textContent = T.cdOver; clearInterval(cdTimer); return; }
-    cd.classList.remove("over"); $("rCdL").textContent = T.cdLabel;
-    var s = Math.floor(left / 1000), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), sec = s % 60, p = function (n) { return (n < 10 ? "0" : "") + n; };
-    $("cdH").textContent = p(h); $("cdM").textContent = p(m); $("cdS").textContent = p(sec);
+    var cd = $("rCd"), tm = cd.querySelector(".tm");
+    var key = state.showingAlt ? (state.result && state.result.second) : (state.result && state.result.first);
+    var b = (key && CONFIG.brands[key]) || {};
+    // Honest deadline only: Pike welcome is valid within 24h after registration.
+    // No ticking "reserved on this landing" clock — that would be a fake window.
+    if (b.deadline === "registration24h") {
+      cd.hidden = false; cd.classList.add("plain"); cd.classList.remove("over");
+      $("rCdL").textContent = T.cdReg24;
+      if (tm) tm.hidden = true;
+      return;
+    }
+    cd.hidden = true;
+    if (tm) tm.hidden = true;
   }
   $("altBtn").addEventListener("click", function () {
     state.showingAlt = !state.showingAlt;

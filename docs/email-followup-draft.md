@@ -1,6 +1,6 @@
 # 3-email follow-up – DRAFT (nothing sent, nothing scheduled)
 Merge fields: `{{brand}}`, `{{offer}}` (plain-words headline from the quiz), `{{pref_lt}}` (what they like: slotai / live kazino / nemokami sukimai / cashback), `{{min_deposit}}`, `{{wager}}`, `{{expiry}}`, `{{cta_url}}` (same tracker + `eid`), `{{runner_up_brand}}`, `{{runner_up_offer}}`.
-Rule: the "ends soon" claim in email 2 may only be sent if the offer/our window really ends; use the real deadline, never fake urgency. All terms = real values from Kasparis (see README placeholders).
+Rule: never invent urgency. The only real advertised deadline is **Pike**: the welcome bonus is valid within 24 hours after registration (not after visiting the landing). Email 2 may be sent **only for Pike**. Other brands: no E2 "ends soon" mail.
 
 ## E1 – right after the quiz (same day)
 **Subject:** Tavo bonusas laukia: {{offer}} 🎁  *(RU: «Твой бонус ждёт: {{offer}}»)*
@@ -9,24 +9,26 @@ Rule: the "ends soon" claim in email 2 may only be sent if the offer/our window 
 > Labas!
 > Tu pasakei, kad tau patinka **{{pref_lt}}** – todėl parinkome vieną pasiūlymą: **{{brand}} – {{offer}}**.
 > Trumpai: įnašas {{min_deposit}}, {{wager}}, galioja {{expiry}}.
-> Šis pasiūlymas tau rezervuotas 24 val.
+> {{#if pike}}Sveikinimo bonusas galioja 24 val. po registracijos.{{else}}Sąlygas ir galiojimą visada patikrink pas operatorių.{{/if}}
 > **[Pasiimti bonusą]** → {{cta_url}}
 > 18+. Lošimai gali sukelti priklausomybę. Žaisk atsakingai. Reklaminis turinys.
 
-*RU-gloss:* Привет! Ты сказал(а), что любишь {{pref}} — поэтому мы подобрали одно предложение: {{brand}} — {{offer}}. Простыми словами: взнос {{min_deposit}}, отыгрыш {{wager}}, действует {{expiry}}. Предложение зарезервировано за тобой на 24 ч. [Забрать бонус]. 18+, ответственная игра, рекламный контент.
+*RU-gloss:* Привет! Ты сказал(а), что тебе нравится {{pref}} — поэтому мы подобрали одно предложение: {{brand}} — {{offer}}. Кратко: взнос {{min_deposit}}, {{wager}}, срок {{expiry}}. [Если Pike: приветственный бонус действует 24 ч. после регистрации. Иначе: условия и срок всегда проверяй у оператора.] [Забрать бонус]. 18+, ответственная игра, рекламный контент.
 
-## E2 – next day, before the window ends (only with a real deadline)
-**Subject:** Dar kelios valandos – tavo bonusas {{brand}}  *(RU: «Ещё несколько часов — твой бонус {{brand}}»)*
-**Preheader:** Nepraleisk to, ką mes tau parinkome.  *(RU: «Не упусти подобранное для тебя»)*
+## E2 – only for Pike (real 24h-after-registration window)
+Do **not** send this email for Taboobet, Spinhub, Sweetsino or Hercules — they have no advertised deadline. Do **not** start a countdown from the landing visit or quote a clock time unless you actually know when the player registered.
+
+**Subject:** Tavo Pike sveikinimo bonusas galioja 24 val. po registracijos  *(RU: «Твой приветственный бонус Pike действует 24 ч. после регистрации»)*
+**Preheader:** Jei jau užsiregistravai – nepalik jo dulkėti.  *(RU: «Если уже зарегистрировался — не откладывай»)*
 
 > Labas, tai Lucky 👋
-> Primenu: tavo pasiūlymas **{{offer}}** ({{brand}}) galioja iki **{{deadline_local}}**.
+> Primenu: sveikinimo bonusas **{{offer}}** (Pike Casino) galioja **24 val. po registracijos**.
 > Jei jau pasiėmei – puiku, sėkmės! Jei dar ne – užtrunka minutę:
 > **[Pasiimti bonusą]** → {{cta_url}}
-> Sąlygos paprastos: {{min_deposit}}, {{wager}}.
+> Trumpai: įnašas nuo 10 €. 20% atgal nuo pralaimėjimų (10% kasdien + 10% kas savaitę) gali atsiimti be peržaidimo.
 > 18+. Žaisk atsakingai.
 
-*RU-gloss:* Привет, это Лаки. Напоминаю: твоё предложение действует до {{deadline}}. Если уже забрал(а) — отлично. Если нет — это минута. Условия простые: ... 18+.
+*RU-gloss:* Привет, это Лаки. Напоминаю: приветственный бонус Pike действует 24 часа после регистрации (не после визита на лендинг). Если уже забрал(а) — отлично. Если нет — это минута. Мин. взнос 10 €, кэшбек 20% без отыгрыша. 18+.
 
 ## E3 – day 3, different angle: "how it works" + safety + alternative
 **Subject:** Nežinai, nuo ko pradėti? 3 paprasti žingsniai  *(RU: «Не знаешь, с чего начать? 3 простых шага»)*

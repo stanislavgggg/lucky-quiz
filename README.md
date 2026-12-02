@@ -41,12 +41,13 @@ Check the avatar crop on the real art and tweak `--face "l,t,r,b"` (fractions). 
 |---|---|
 | `t` | **All Lithuanian copy** (hero, chat lines, match, reveal, labels, legal text + links). Proofread / translate here only. |
 | `questions` | Swipe cards (`pref`), amount chips, priority chips (icon, title, desc). Keys `v` drive the matcher (`slots`, `live`, `freespins`, `cashback` / `bigbonus`, `spins`, `safety`, `fast` / amounts `10`,`20`,`50`). |
-| `brands` | Per brand: display fields (`name, initial, color, tag, headline, byPref, minDeposit, wager, expiry, safetyNet, code, todo, ctaUrl, src`) plus **`attrs`** used only by the matcher (see below). |
+| `brands` | Per brand: display fields (`name, initial, color, tag, headline, detail, byPref, minDeposit, wager, expiry, safetyNet, code, codeAuto, todo, ctaUrl, src`) plus **`enabled`**, **`deadline`**, and **`attrs`** (see Matching). |
 | `brandOrder` | Tie-breaker only when two brands have the same score. First in this list wins the tie. |
-| `matchPct` | `{min:89, max:98}`. Shown % is scaled from the brand's score vs the min/max scores of all brands for these answers. **Fun fit number, not a real statistic** (the footer says so). |
+| `matchPct` | `{min:89, max:98}`. Shown % is scaled from the brand's score vs the min/max scores of all enabled brands for these answers. **Fun fit number, not a real statistic** (the footer says so). |
 | `passParams`, `passKeys`, `prefParam` | URL param passthrough to `ctaUrl` (see below). |
-| `offerWindowHours` | Countdown length (24). Starts at the **first visit** (stored in localStorage `lgq_v2_first`), never resets. After it ends the timer is replaced by an honest "window ended" line. |
-| `showTodoMarks` | `true` = every placeholder renders a red **TODO** chip. **Set to `false` only after all TODOs are replaced.** |
+| `enabled` (per brand) | `false` drops that brand from matching and results in one line. Taboobet stays `true`; commercial may switch it off for December. |
+| `deadline` (per brand) | `registration24h` (Pike only): result card says the welcome bonus is valid **within 24h after registration** — no fake landing-page countdown. `null` = no advertised deadline, countdown hidden. |
+| `showTodoMarks` | `true` = remaining unknown fields render a red **TODO** chip. |
 | `matchMs`, `matchAutoMs`, `typingMs` | Animation timings. |
 | `track(event, data)` | Pushes to `window.dataLayer` and `console.log("[track]")`. No external scripts. |
 
@@ -56,44 +57,45 @@ Check the avatar crop on the real art and tweak `--face "l,t,r,b"` (fractions). 
 ### URL params
 ## Matching (how a brand is chosen)
 
-The winner is **not** picked from a hand-tuned answer-to-points matrix. Each brand has numeric **offer attributes** in `CONFIG.brands[id].attrs`. `score()` ranks brands from the user's answers and those attributes. **"Kitas variantas"** is the next-best brand by the same score (then by `brandOrder`).
+The winner is **not** picked from a hand-tuned answer-to-points matrix. Each brand has numeric **offer attributes** in `CONFIG.brands[id].attrs`. `score()` ranks **enabled** brands from the user's answers and those attributes. **"Kitas variantas"** is the next-best brand by the same score (then by `brandOrder`). Set `enabled: false` on a brand (e.g. Taboobet if commercial drops it for December) to remove it in one line.
 
 ### Offer attributes (`attrs`)
 
-| Field | Meaning | Known values now |
+| Field | Meaning | Values (Kasparis, Dec 2026) |
 |---|---|---|
-| `bonusAmountMax` | Welcome bonus cap in EUR | Spinhub **4000**, Sweetsino **300**, Taboobet **500** (TODO confirm), Pike / Hercules **0** (TODO) |
-| `freeSpins` | Free-spin count | Spinhub **150**, Sweetsino **100**, others **0** (TODO) |
-| `cashbackPercent` | Cashback % | Pike **20** (from Kasparis), others **0** (TODO) |
-| `liveCasino` | Offer is usable / strong on live tables | Taboobet **true** (TODO confirm), others **false** (TODO) |
-| `minDeposit` | Numeric minimum deposit in EUR (the display string `minDeposit` may still say TODO) | Sweetsino / Taboobet **10** (TODO), Pike / Spinhub / Hercules **20** (TODO) |
-| `noWager` | Bonus has no wagering | Hercules **true** (from the wheel brief), others **false** |
-| `fastPayout` | Fast-withdrawal claim | all **false** (TODO) |
+| `bonusAmountMax` | Welcome bonus cap in EUR | Pike **3682**, Spinhub **1500**, Hercules **1000**, Sweetsino **300** (featured wager-free pack; alt welcome up to 500 is not scored), Taboobet **0** (400% of 1st deposit — euro cap unknown) |
+| `freeSpins` | Total free-spin count in the pack | Pike **400**, Taboobet **400**, Hercules **150**, Spinhub **100**, Sweetsino **100** |
+| `freeSpinsFirstDeposit` | How many of those FS come on the 1st deposit (tie-break for "most FS") | Taboobet **400**, Spinhub / Sweetsino **100**, Pike **100**, Hercules **50** |
+| `cashbackPercent` | Cashback % | Pike **20** (10% daily + 10% weekly), Taboobet **20** (up to 20% on lost deposits), others **0** |
+| `cashbackNoWager` | Cashback is withdrawable without wagering | Pike **true**, others **false** / unknown |
+| `liveCasino` | Offer is confirmed usable / strong on live tables | all **false** (not confirmed — no live boost) |
+| `minDeposit` | Numeric minimum in EUR. **0 = unknown and passes the deposit filter** (do not invent a number) | Pike **10**, Hercules **20**, Taboobet / Spinhub / Sweetsino **0** (unknown) |
+| `noWager` | Welcome bonus / FS have no wagering (strong safety signal) | Hercules **true**, Sweetsino **true** (SWEET pack), others **false** |
+| `fastPayout` | Fast-withdrawal claim | all **false** (unknown) |
 
-Promo codes (display only, not scored): Spinhub `GIFTS`, Sweetsino `SWEET`. Any field still unverified is also listed in that brand's `todo` array (red chip while `showTodoMarks` is on).
+Promo codes (display only, not scored): Sweetsino `SWEET` (user must enter it before the 1st deposit). Taboobet `GMBIGBONUS` is auto-applied by the tracker — the card shows "Kodas pritaikomas automatiškai", no copy button. Spinhub has no code (old `GIFTS` offer withdrawn).
 
 ### Scoring rules
 
-1. **Deposit filter (hard).** If the user picked a start amount (10 / 20 / 50 EUR) and **at least one** brand has `attrs.minDeposit <=` that amount, only those brands can win. Brands that require a higher minimum drop to the back of the list (they can still appear as "Kitas variantas" if nothing else is left). If **no** brand fits, the filter is skipped so someone always gets a result.
-2. **Liked cards + priority chip pick the dimension:**
-   - Free spins liked **or** priority "spins" -> brand with the **most `freeSpins`**.
-   - Priority "big bonus" **or** slots liked -> brand with the **highest `bonusAmountMax`**. (Slots without a free-spins like also get a small FS tie-break.)
-   - Cashback liked **or** priority "safety" -> brand with the **highest `cashbackPercent`** (Pike at 20%).
-   - Live casino liked -> brands with `liveCasino: true` get a large boost, then the best live bonus amount. Today that is Taboobet.
-   - Priority "fast" -> `noWager` (Hercules) then `fastPayout`.
-3. Several likes / a prio that reinforces a like **stack** (e.g. free spins + "spins" still ranks by FS count).
+1. Brands with `enabled: false` are ignored.
+2. **Deposit filter (hard).** If the user picked a start amount (10 / 20 / 50 EUR) and **at least one** enabled brand has a *known* `minDeposit` that is `<=` that amount, or an unknown min (`0`), only brands that fit can win. Hercules (`20`) drops out of a **10 €** start. Unknown mins always fit. If somehow nobody fits, the filter is skipped.
+3. **Liked cards + priority chip pick the dimension** (signals stack):
+   - Free spins liked **or** priority "spins" -> most `freeSpins`, plus a smaller weight on `freeSpinsFirstDeposit` (so 400 FS all on the 1st deposit beats 400 FS spread over 4 deposits).
+   - Priority "big bonus" **or** slots liked -> highest known `bonusAmountMax`.
+   - Cashback liked **or** priority "safety" -> highest `cashbackPercent`, plus a strong boost if `cashbackNoWager` (Pike) or `noWager` (Hercules, Sweetsino).
+   - Live casino liked -> large boost only if `liveCasino: true`. **No brand is confirmed live**, so this dimension currently does nothing; other answers still decide.
+   - Priority "fast" -> `noWager` (plus a small weight for package size, so Hercules beats Sweetsino when the min deposit fits), then `fastPayout`.
 4. **Ties** go to the earlier entry in `brandOrder` (`taboobet`, `pike`, `spinhub`, `sweetsino`, `hercules`).
-5. The match % is rescaled to 89-98 from the scores of all five brands for this answer set.
+5. The match % is rescaled to 89-98 from the scores of enabled brands for this answer set.
 
-Worked examples with the current (partly-TODO) attributes:
+Worked examples with the current attributes:
 
-- Liked **free spins**, start **20 EUR**, prio **spins** -> **Spinhub** (150 FS) over Sweetsino (100 FS). Runner-up: Sweetsino.
-- Same likes but start **10 EUR** -> Spinhub (`minDeposit` 20) is filtered out -> **Sweetsino** (100 FS, min 10).
-- Liked **cashback**, prio **safety** -> **Pike** (20% cashback).
-- Liked **live**, prio **big bonus** -> **Taboobet** (only `liveCasino` flag), even though Spinhub has the bigger euro bonus.
-- Liked **slots**, start **20 EUR**, prio **big bonus** -> **Spinhub** (4000 EUR). Runner-up: Taboobet (500 EUR, ahead of Sweetsino 300).
-
-Tune later by editing `attrs` (and confirming TODOs with Kasparis) — you should not need to touch `score()` for a new known amount.
+- Liked **free spins**, start **20 €**, prio **spins** -> **Taboobet** (400 FS, all on the 1st deposit) over Pike (400 FS over 4 deposits). Runner-up: Pike.
+- Same likes but start **10 €** -> same (both fit; Hercules min 20 is filtered out).
+- Liked **cashback**, prio **safety** -> **Pike** (20% cashback withdrawable without wagering) over Taboobet (20% cashback, wagering unknown).
+- Liked **live**, prio **big bonus** -> **Pike** (highest known bonus cap, 3682 €). No confirmed live offer.
+- Liked **slots**, start **20 €**, prio **big bonus** -> **Pike** (3682 €). Runner-up: Spinhub (1500 €).
+- Prio **fast**, start **20 €** -> **Hercules** (no wagering, min 20). At **10 €**, Hercules is filtered out and **Sweetsino** (also no wagering) wins that signal.
 
 With `passParams: true`, params matching `passKeys` (`utm_*`, `gclid`, `fbclid`, `ttclid`, `msclkid`, `clickid`, `cid`, `sub_id`, `subid`, `sub*`, `aff_sub*`, `s1..s9`, `eid`, `email_id`, `emid`, `uid`) are appended to the brand `ctaUrl`, plus `quiz_pref=<slots|live|freespins|cashback>` (rename/disable via `prefParam`). Everything else (incl. raw `email`) is NOT forwarded. Check with each affiliate network that an extra `quiz_pref` param doesn't break its tracker; set `prefParam: ""` if it does.
 
@@ -110,18 +112,17 @@ Google Sheet "Marketing activity tracker (sheets)", tab **COM Tracker naming** (
 
 Other LT Lucky Guru trackers exist in the same tab (TG_LT_luckyguru r518–547: Chanze, Spinhub, 29black, Pike r521, Beef, Flagman, Martin, Fugu, iWild, Snatch, Immerion, Vox, Spinko, Iris, Gangsta, Ybets, Kukimuki, Rollcasino, Lussurio, Moneymoon, Bitguruz, Slotoro, Spinmills, Emperia, DripCasino, Trino, Sweetsino, Spindjinn, Spinarium, Hercules). Taboobet has **no** TG_LT_luckyguru tracker (only r198 and Mūsų Statymai r560 / Casinoguru LT r563 / Lazybuguru LT r567).
 
-Offer texts that were **not** in the sheet and come from the earlier wheel-of-fortune brief (re-confirm before launch): Spinhub "iki 4000 € + 150 FS", code `GIFTS`; Sweetsino "iki 300 € + 100 FS", code `SWEET`; Hercules "premija be peržaidimo reikalavimo". Pike "20% atgal nuo pralaimėjimų" comes from Kasparis. Taboobet's `loyaltyCode=GMBIGBONUS` is in the sheet URL (r198), its offer text is NOT known.
+Offer texts (Dec 2026, from Kasparis) replace the earlier wheel-brief placeholders. Spinhub is now a 300% / 1 500 € + 100 FS starter pack (the old 4000 € + 150 FS / `GIFTS` offer was removed). Hercules tracker is the same path as r199, served over **https** (plain http returned 500).
 
-## PLACEHOLDERS – need real values from Kasparis
-Everything marked `TODO` in `brands` (red chip while `showTodoMarks: true`). Numbers shown now are dummies so the layout renders:
-- **Taboobet**: headline amount ("iki 500 €"), live-casino eligibility of the bonus, min deposit ("nuo 10 €"), wagering ("35×"), expiry ("7 dienas"). Does `GMBIGBONUS` apply automatically via the tracker link?
-- **Pike**: min deposit ("nuo 20 €"), wagering on cashback ("1×"), validity/period, cashback cap or max amount, welcome bonus besides the 20% cashback (if any). (20% back on losses itself is given.)
-- **Spinhub**: min deposit, wagering ("40×"), expiry; confirm the 4000 € + 150 FS / `GIFTS` offer applies to tracker r206 (the wheel used the Casinoguru tracker `…NjU5Mw`).
-- **Sweetsino**: min deposit, wagering ("35×"), expiry; confirm 300 € + 100 FS / `SWEET` for tracker r203 (wheel used `…/18/`).
-- **Hercules Casino**: bonus amount (headline only says "premija be peržaidimo"), min deposit, expiry; confirm the no-wagering offer for tracker r199 (wheel used `…/29/`).
-- **Offer `attrs` marked TODO** (Taboobet bonus/live, most `minDeposit`s, Pike/Hercules bonus & FS, `fastPayout`, Hercules bonus amount). Confirm with Kasparis, then update `attrs` — the matcher will pick up the new numbers automatically.
-- **Legal footer**: real URLs for "Atsakingas žaidimas", "Privatumo politika", "Taisyklės"; the official helpline text in `legal3`.
-- **Offer window**: is a 24 h window real on the operator side? The countdown is only the landing's own window; the CTA keeps working after it ends.
+## PLACEHOLDERS – still unknown
+Red TODO chips only where a real number or term is still missing (`showTodoMarks: true`):
+- **Min deposit** not given for **Taboobet, Spinhub, Sweetsino** (copy says "patikrink pas operatorių"; `attrs.minDeposit` is 0 so they still pass the deposit filter — do not invent a number).
+- **Wagering** of the welcome bonus not given for **Taboobet, Spinhub**, and Pike's *welcome package* (Pike cashback itself is withdrawable without wagering).
+- **Taboobet** welcome euro cap (we have 400% + 400 FS, not a max €).
+- **Live-casino eligibility** for every brand (no `liveCasino` boost until confirmed).
+- **Advertised expiry** besides Pike's 24h-after-registration welcome window (other brands: neutral "galiojimą patikrink pas operatorių").
+- **Legal footer**: real URLs for "Atsakingas lošimas", "Privatumo politika", "Taisyklės"; official helpline in `legal3`.
+- **Taboobet December**: commercial may drop the brand — flip `enabled: false`.
 - Compliance: check LT rules for bonus advertising wording and the affiliate disclosure before launch.
 
 ## QA (done locally)
