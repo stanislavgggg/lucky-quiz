@@ -37,7 +37,7 @@ var CONFIG = {
     heroSay: "Ei! 👋 Aš Lucky. Pasikalbam 15 sekundžių – ir surasiu vieną bonusą, kuris tikrai tau tinka.",
     start: "Pradėti pokalbį",
     perks: ["⏱ 15 sek.", "🎯 1 pasiūlymas", "✍️ Nieko nereikia įvesti"],
-    hostName: "Lucky", hostOn: "prisijungęs", chatTag: "Tik mūsų bendruomenei",
+    hostName: "Lucky", hostOn: "prisijungusi", chatTag: "Tik mūsų bendruomenei",
     chat: {
       hi: "Ei! 👋 Aš Lucky – mūsų bendruomenės bonusų medžiotoja.",
       intro: "Per 15 sekundžių surasiu pasiūlymą, kuris tinka tau. Jokių anketų – tik 3 žingsniai.",
@@ -49,7 +49,7 @@ var CONFIG = {
       swipeLikeBtn: "Patinka", swipeNopeBtn: "Ne", likeStamp: "Patinka!", nopeStamp: "Ne",
       swipeLeft: "Kairėn – ne", swipeRight: "Dešinėn – patinka",
       likedNone: "🙅 Nieko netiko", likedSome: "💚 {list}",
-      swipeReply: "Skonis – ugnis 🔥 Eime toliau!",
+      swipeReply: "Skonis – ugnis! 🔥 Eime toliau!",
       swipeNoneReply: "Nieko netiko? 😅 Gerai, pradėsim nuo slotų – klasika.",
       amountQ: "2/3 · Su kokia suma paprastai pradedi?",
       amountReply: "Supratau 👌",
@@ -67,18 +67,18 @@ var CONFIG = {
     lockHint: "Paliesk, kad atidengtum 👆",
     boom: "BUM!",
     frames: {
-      slots: "Slotų mėgėjui – štai kas tau tinka:",
-      live: "Live kazino mėgėjui – štai kas tau tinka:",
-      freespins: "Sukimų medžiotojui – štai kas tau tinka:",
-      cashback: "Tam, kam svarbi apsauga – štai kas tau tinka:"
+      slots: "Jei mėgsti slotus – štai kas tau tinka:",
+      live: "Jei mėgsti live kazino – štai kas tau tinka:",
+      freespins: "Jei medžioji sukimus – štai kas tau tinka:",
+      cashback: "Jei tau svarbi apsauga – štai kas tau tinka:"
     },
     lblMin: "Minimalus įnašas",
-    lblWager: "Statymo sąlyga",
+    lblWager: "Peržaidimo reikalavimas",
     lblExpiry: "Galioja",
     lblSafety: "Apsauga",
     lblCode: "Bonuso kodas", copy: "Kopijuoti", copied: "Nukopijuota ✓",
     cdLabel: "Šis pasiūlymas tau rezervuotas dar",
-    cdOver: "Pasiūlymo langas baigėsi – sąlygas patikrink pas operatorių.",
+    cdOver: "Pasiūlymo rezervacija baigėsi – sąlygas patikrink pas operatorių.",
     cta: "Pasiimti bonusą",
     ctaNote: "Atsidarys partnerio svetainė. Sąlygos – pas operatorių, jos gali keistis.",
     alt: "Kitas variantas →",
@@ -86,10 +86,10 @@ var CONFIG = {
     altTag: "Antras variantas",
     redo: "Pradėti iš naujo",
     legal1: "Tik 18+. Lošimai gali sukelti priklausomybę. Žaisk atsakingai.",
-    legal2: "Tai reklaminis turinys: už registracijas per mūsų nuorodas galime gauti komisinį. Pasiūlymų sąlygos priklauso nuo operatoriaus. „Atitikimas“ – pramoginis skaičius pagal tavo atsakymus, ne garantija.",
+    legal2: "Tai reklaminis turinys: už registracijas per mūsų nuorodas galime gauti komisinį atlygį. Pasiūlymų sąlygos priklauso nuo operatoriaus. „Atitikimas“ – pramoginis skaičius pagal tavo atsakymus, o ne garantija.",
     legal3: "Jei lošimai kelia problemų – kreipkis pagalbos: [TODO: oficiali pagalbos linija].",
     legalLinks: [
-      { label: "Atsakingas žaidimas", href: "https://example.com/TODO-atsakingas-zaidimas" },  // TODO real URL
+      { label: "Atsakingas lošimas", href: "https://example.com/TODO-atsakingas-zaidimas" },  // TODO real URL
       { label: "Privatumo politika",  href: "https://example.com/TODO-privatumas" },           // TODO real URL
       { label: "Taisyklės",           href: "https://example.com/TODO-taisykles" }             // TODO real URL
     ]
@@ -102,7 +102,7 @@ var CONFIG = {
     pref: [
       { v: "slots",     icon: "🎰", title: "Slotai",           desc: "Sukasi būgnai, krenta laimėjimai" },
       { v: "live",      icon: "🃏", title: "Live kazino",      desc: "Gyvi dilerių stalai" },
-      { v: "freespins", icon: "🌀", title: "Nemokami sukimai", desc: "Daugiau sukimų už tą patį" },
+      { v: "freespins", icon: "🌀", title: "Nemokami sukimai", desc: "Daugiau sukimų už tą pačią sumą" },
       { v: "cashback",  icon: "🛡️", title: "Cashback",         desc: "Dalis pralaimėjimų grįžta" }
     ],
     amount: [
@@ -113,7 +113,7 @@ var CONFIG = {
     prio: [
       { v: "bigbonus", icon: "💰", title: "Didžiausias bonusas" },
       { v: "spins",    icon: "🌀", title: "Sukimai be vargo" },
-      { v: "safety",   icon: "🛡️", title: "Apsauga nuo nesėkmės" },
+      { v: "safety",   icon: "🛡️", title: "Apsauga nuo pralaimėjimų" },
       { v: "fast",     icon: "⚡", title: "Greiti išmokėjimai" }
     ]
   },

@@ -13,11 +13,11 @@
       tag: "Sveikinimo bonusas naujiems žaidėjams",
       headline: "Sveikinimo bonusas iki 500 €",            // TODO amount
       byPref: {
-        live: "Sveikinimo bonusas iki 500 € live stalams",   // TODO amount + confirm bonus usable on live games
+        live: "Sveikinimo bonusas iki 500 € live kazino stalams",   // TODO amount + confirm bonus usable on live games
         slots: "Sveikinimo bonusas iki 500 € slotams"        // TODO amount
       },
       minDeposit: "nuo 10 €",                              // TODO
-      wager: "bonusą reikia apžaisti 35 kartus, kol galėsi išsiimti laimėjimus",   // TODO
+      wager: "bonusą reikia apžaisti 35 kartus, kol galėsi atsiimti laimėjimus",   // TODO
       expiry: "7 dienas po aktyvavimo",                    // TODO
       safetyNet: null,
       code: null,                                          // tracker already carries loyaltyCode=GMBIGBONUS
@@ -40,7 +40,7 @@
       headline: "20% atgal nuo pralaimėjimų",
       byPref: { cashback: "20% atgal nuo pralaimėjimų" },
       minDeposit: "nuo 20 €",                              // TODO
-      wager: "grąžinamai sumai taikoma 1× statymo sąlyga",  // TODO
+      wager: "grąžinamai sumai taikomas 1× peržaidimo reikalavimas",  // TODO
       expiry: "7 dienas",                                  // TODO (cashback period / validity)
       safetyNet: "20% atgal nuo pralaimėjimų",             // given by Kasparis
       code: null,
@@ -64,7 +64,7 @@
       headline: "Iki 4000 € + 150 nemokamų sukimų",         // from wheel brief (code GIFTS); re-confirm
       byPref: { freespins: "150 nemokamų sukimų + iki 4000 € bonusas", slots: "Iki 4000 € + 150 nemokamų sukimų" },
       minDeposit: "nuo 20 €",                              // TODO
-      wager: "bonusą reikia apžaisti 40 kartus",            // TODO
+      wager: "bonusą reikia apžaisti 40 kartų",            // TODO
       expiry: "7 dienas po aktyvavimo",                    // TODO
       safetyNet: null,
       code: "GIFTS",                                       // from wheel brief (LT promo code)

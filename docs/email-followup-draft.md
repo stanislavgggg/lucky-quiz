@@ -6,9 +6,9 @@ Rule: the "ends soon" claim in email 2 may only be sent if the offer/our window 
 **Subject:** Tavo bonusas laukia: {{offer}} 🎁  *(RU: «Твой бонус ждёт: {{offer}}»)*
 **Preheader:** Parinkta pagal tai, ką mėgsti: {{pref_lt}}.  *(RU: «Подобрано по тому, что ты любишь»)*
 
-> Sveikas!
-> Tu pasakei, kad mėgsti **{{pref_lt}}** – todėl parinkome vieną pasiūlymą: **{{brand}} – {{offer}}**.
-> Paprastai: įnašas {{min_deposit}}, {{wager}}, galioja {{expiry}}.
+> Labas!
+> Tu pasakei, kad tau patinka **{{pref_lt}}** – todėl parinkome vieną pasiūlymą: **{{brand}} – {{offer}}**.
+> Trumpai: įnašas {{min_deposit}}, {{wager}}, galioja {{expiry}}.
 > Šis pasiūlymas tau rezervuotas 24 val.
 > **[Pasiimti bonusą]** → {{cta_url}}
 > 18+. Lošimai gali sukelti priklausomybę. Žaisk atsakingai. Reklaminis turinys.
@@ -32,13 +32,13 @@ Rule: the "ends soon" claim in email 2 may only be sent if the offer/our window 
 **Subject:** Nežinai, nuo ko pradėti? 3 paprasti žingsniai  *(RU: «Не знаешь, с чего начать? 3 простых шага»)*
 **Preheader:** Be painiavos – ir su atsarginiu variantu.  *(RU: «Без путаницы — и с запасным вариантом»)*
 
-> Sveikas,
+> Labas,
 > Daug kas dvejoja prieš pirmą įnašą – ir tai normalu. Štai kaip tai veikia:
 > 1️⃣ Paspaudi nuorodą ir susikuri paskyrą.
-> 2️⃣ Įneši {{min_deposit}} (žaidi tik tiek, kiek gali sau leisti).
+> 2️⃣ Padarai įnašą {{min_deposit}} (žaisk tik tiek, kiek gali sau leisti).
 > 3️⃣ Bonusas pritaikomas pagal sąlygas: {{wager}}.
 > {{#if safety_net}}🛡️ Papildoma apsauga: **{{safety_net}}**.{{/if}}
-> Netinka šis variantas? Antras pagal tavo atsakymus: **{{runner_up_brand}} – {{runner_up_offer}}** → {{runner_up_url}}
+> Netinka šis variantas? Štai antras pagal tavo atsakymus: **{{runner_up_brand}} – {{runner_up_offer}}** → {{runner_up_url}}
 > **[Pasiimti bonusą]** → {{cta_url}}
 > 18+. Lošimai gali sukelti priklausomybę. Nustatyk limitus ir žaisk atsakingai.
 

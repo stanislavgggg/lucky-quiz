@@ -344,7 +344,7 @@ main{flex:1;display:flex;flex-direction:column;position:relative}
         <div class="stage" aria-hidden="true">
           <div class="burst"></div><div class="burst b2"></div>
           <svg class="mas" id="heroMas" viewBox="0 0 100 100"><use href="#mascot"/></svg>
-          <div class="hero-pop" id="heroCard" hidden><div class="floaty"><img class="cut" id="heroImg" alt="" decoding="async"></div></div>
+          <div class="hero-pop" id="heroCard" hidden><div class="floaty"><img class="cut" id="heroImg" alt="Lucky" decoding="async"></div></div>
           <div class="tile t1">🎰</div><div class="tile t2">🃏</div><div class="tile t3">🌀</div><div class="tile t4">🛡️</div>
         </div>
         <p class="say" id="heroSay"></p>
@@ -462,7 +462,7 @@ var CONFIG = {
     heroSay: "Ei! 👋 Aš Lucky. Pasikalbam 15 sekundžių – ir surasiu vieną bonusą, kuris tikrai tau tinka.",
     start: "Pradėti pokalbį",
     perks: ["⏱ 15 sek.", "🎯 1 pasiūlymas", "✍️ Nieko nereikia įvesti"],
-    hostName: "Lucky", hostOn: "prisijungęs", chatTag: "Tik mūsų bendruomenei",
+    hostName: "Lucky", hostOn: "prisijungusi", chatTag: "Tik mūsų bendruomenei",
     chat: {
       hi: "Ei! 👋 Aš Lucky – mūsų bendruomenės bonusų medžiotoja.",
       intro: "Per 15 sekundžių surasiu pasiūlymą, kuris tinka tau. Jokių anketų – tik 3 žingsniai.",
@@ -474,7 +474,7 @@ var CONFIG = {
       swipeLikeBtn: "Patinka", swipeNopeBtn: "Ne", likeStamp: "Patinka!", nopeStamp: "Ne",
       swipeLeft: "Kairėn – ne", swipeRight: "Dešinėn – patinka",
       likedNone: "🙅 Nieko netiko", likedSome: "💚 {list}",
-      swipeReply: "Skonis – ugnis 🔥 Eime toliau!",
+      swipeReply: "Skonis – ugnis! 🔥 Eime toliau!",
       swipeNoneReply: "Nieko netiko? 😅 Gerai, pradėsim nuo slotų – klasika.",
       amountQ: "2/3 · Su kokia suma paprastai pradedi?",
       amountReply: "Supratau 👌",
@@ -492,18 +492,18 @@ var CONFIG = {
     lockHint: "Paliesk, kad atidengtum 👆",
     boom: "BUM!",
     frames: {
-      slots: "Slotų mėgėjui – štai kas tau tinka:",
-      live: "Live kazino mėgėjui – štai kas tau tinka:",
-      freespins: "Sukimų medžiotojui – štai kas tau tinka:",
-      cashback: "Tam, kam svarbi apsauga – štai kas tau tinka:"
+      slots: "Jei mėgsti slotus – štai kas tau tinka:",
+      live: "Jei mėgsti live kazino – štai kas tau tinka:",
+      freespins: "Jei medžioji sukimus – štai kas tau tinka:",
+      cashback: "Jei tau svarbi apsauga – štai kas tau tinka:"
     },
     lblMin: "Minimalus įnašas",
-    lblWager: "Statymo sąlyga",
+    lblWager: "Peržaidimo reikalavimas",
     lblExpiry: "Galioja",
     lblSafety: "Apsauga",
     lblCode: "Bonuso kodas", copy: "Kopijuoti", copied: "Nukopijuota ✓",
     cdLabel: "Šis pasiūlymas tau rezervuotas dar",
-    cdOver: "Pasiūlymo langas baigėsi – sąlygas patikrink pas operatorių.",
+    cdOver: "Pasiūlymo rezervacija baigėsi – sąlygas patikrink pas operatorių.",
     cta: "Pasiimti bonusą",
     ctaNote: "Atsidarys partnerio svetainė. Sąlygos – pas operatorių, jos gali keistis.",
     alt: "Kitas variantas →",
@@ -511,10 +511,10 @@ var CONFIG = {
     altTag: "Antras variantas",
     redo: "Pradėti iš naujo",
     legal1: "Tik 18+. Lošimai gali sukelti priklausomybę. Žaisk atsakingai.",
-    legal2: "Tai reklaminis turinys: už registracijas per mūsų nuorodas galime gauti komisinį. Pasiūlymų sąlygos priklauso nuo operatoriaus. „Atitikimas“ – pramoginis skaičius pagal tavo atsakymus, ne garantija.",
+    legal2: "Tai reklaminis turinys: už registracijas per mūsų nuorodas galime gauti komisinį atlygį. Pasiūlymų sąlygos priklauso nuo operatoriaus. „Atitikimas“ – pramoginis skaičius pagal tavo atsakymus, o ne garantija.",
     legal3: "Jei lošimai kelia problemų – kreipkis pagalbos: [TODO: oficiali pagalbos linija].",
     legalLinks: [
-      { label: "Atsakingas žaidimas", href: "https://example.com/TODO-atsakingas-zaidimas" },  // TODO real URL
+      { label: "Atsakingas lošimas", href: "https://example.com/TODO-atsakingas-zaidimas" },  // TODO real URL
       { label: "Privatumo politika",  href: "https://example.com/TODO-privatumas" },           // TODO real URL
       { label: "Taisyklės",           href: "https://example.com/TODO-taisykles" }             // TODO real URL
     ]
@@ -527,7 +527,7 @@ var CONFIG = {
     pref: [
       { v: "slots",     icon: "🎰", title: "Slotai",           desc: "Sukasi būgnai, krenta laimėjimai" },
       { v: "live",      icon: "🃏", title: "Live kazino",      desc: "Gyvi dilerių stalai" },
-      { v: "freespins", icon: "🌀", title: "Nemokami sukimai", desc: "Daugiau sukimų už tą patį" },
+      { v: "freespins", icon: "🌀", title: "Nemokami sukimai", desc: "Daugiau sukimų už tą pačią sumą" },
       { v: "cashback",  icon: "🛡️", title: "Cashback",         desc: "Dalis pralaimėjimų grįžta" }
     ],
     amount: [
@@ -538,7 +538,7 @@ var CONFIG = {
     prio: [
       { v: "bigbonus", icon: "💰", title: "Didžiausias bonusas" },
       { v: "spins",    icon: "🌀", title: "Sukimai be vargo" },
-      { v: "safety",   icon: "🛡️", title: "Apsauga nuo nesėkmės" },
+      { v: "safety",   icon: "🛡️", title: "Apsauga nuo pralaimėjimų" },
       { v: "fast",     icon: "⚡", title: "Greiti išmokėjimai" }
     ]
   },
@@ -558,11 +558,11 @@ var CONFIG = {
       tag: "Sveikinimo bonusas naujiems žaidėjams",
       headline: "Sveikinimo bonusas iki 500 €",            // TODO amount
       byPref: {
-        live: "Sveikinimo bonusas iki 500 € live stalams",   // TODO amount + confirm bonus usable on live games
+        live: "Sveikinimo bonusas iki 500 € live kazino stalams",   // TODO amount + confirm bonus usable on live games
         slots: "Sveikinimo bonusas iki 500 € slotams"        // TODO amount
       },
       minDeposit: "nuo 10 €",                              // TODO
-      wager: "bonusą reikia apžaisti 35 kartus, kol galėsi išsiimti laimėjimus",   // TODO
+      wager: "bonusą reikia apžaisti 35 kartus, kol galėsi atsiimti laimėjimus",   // TODO
       expiry: "7 dienas po aktyvavimo",                    // TODO
       safetyNet: null,
       code: null,                                          // tracker already carries loyaltyCode=GMBIGBONUS
@@ -585,7 +585,7 @@ var CONFIG = {
       headline: "20% atgal nuo pralaimėjimų",
       byPref: { cashback: "20% atgal nuo pralaimėjimų" },
       minDeposit: "nuo 20 €",                              // TODO
-      wager: "grąžinamai sumai taikoma 1× statymo sąlyga",  // TODO
+      wager: "grąžinamai sumai taikomas 1× peržaidimo reikalavimas",  // TODO
       expiry: "7 dienas",                                  // TODO (cashback period / validity)
       safetyNet: "20% atgal nuo pralaimėjimų",             // given by Kasparis
       code: null,
@@ -609,7 +609,7 @@ var CONFIG = {
       headline: "Iki 4000 € + 150 nemokamų sukimų",         // from wheel brief (code GIFTS); re-confirm
       byPref: { freespins: "150 nemokamų sukimų + iki 4000 € bonusas", slots: "Iki 4000 € + 150 nemokamų sukimų" },
       minDeposit: "nuo 20 €",                              // TODO
-      wager: "bonusą reikia apžaisti 40 kartus",            // TODO
+      wager: "bonusą reikia apžaisti 40 kartų",            // TODO
       expiry: "7 dienas po aktyvavimo",                    // TODO
       safetyNet: null,
       code: "GIFTS",                                       // from wheel brief (LT promo code)
@@ -812,16 +812,16 @@ var CONFIG = {
       var i = new Image(); i.onload = function () { res(true); }; i.onerror = function () { res(false); }; i.src = url;
     });
   }
-  function hostAvInner() { return okImg.avatar ? '<img src="' + esc(M.host.avatar) + '" alt="" width="128" height="128" decoding="async">' : '<svg viewBox="0 0 100 100"><use href="#mascot"/></svg>'; }
+  function hostAvInner() { return okImg.avatar ? '<img src="' + esc(M.host.avatar) + '" alt="Lucky" width="128" height="128" decoding="async">' : '<svg viewBox="0 0 100 100"><use href="#mascot"/></svg>'; }
   function hostAv() { return lastWho === "host" ? '<span class="av ghost"></span>' : '<span class="av' + (okImg.avatar ? " photo" : "") + '">' + hostAvInner() + "</span>"; }
   function applyHostImages() {
     var a = $("hostAv"); if (a) { a.innerHTML = hostAvInner(); a.classList.toggle("photo", !!okImg.avatar); }
     Array.prototype.forEach.call(document.querySelectorAll(".msg .av:not(.ghost)"), function (el) { el.innerHTML = hostAvInner(); el.classList.toggle("photo", !!okImg.avatar); });
     if (okImg.hostCard) {
-      $("heroImg").src = M.host.card; $("heroCard").hidden = false; $("heroMas").style.display = "none";
+      $("heroImg").src = M.host.card; $("heroImg").alt = "Lucky"; $("heroCard").hidden = false; $("heroMas").style.display = "none";
       var me = $("duoMe");
       var src = okImg.avatar ? M.host.avatar : M.host.card;
-      me.innerHTML = '<img class="cut" src="' + esc(src) + '" alt="" decoding="async">'; me.classList.add("photo");
+      me.innerHTML = '<img class="cut" src="' + esc(src) + '" alt="Lucky" decoding="async">'; me.classList.add("photo");
     }
   }
   Promise.all([probe(M.host && M.host.avatar), probe(M.host && M.host.card)]).then(function (r) { okImg.avatar = r[0]; okImg.hostCard = r[1]; applyHostImages(); });
@@ -832,7 +832,7 @@ var CONFIG = {
     if (!m || !m.card) return;
     probe(m.card).then(function (ok) {
       if (!ok || mascotKey(state.showingAlt ? state.result.second : state.result.first, state.answers.pref) !== k) return;
-      $("rMascotImg").src = m.card; $("rMascotQ").textContent = m.caption || ""; $("rMascotQ").hidden = !m.caption; box.setAttribute("data-kind", k); box.hidden = false; $("rvWrap").classList.add("has-m");
+      $("rMascotImg").src = m.card; $("rMascotImg").alt = m.caption || ""; $("rMascotQ").textContent = m.caption || ""; $("rMascotQ").hidden = !m.caption; box.setAttribute("data-kind", k); box.hidden = false; $("rvWrap").classList.add("has-m");
     });
   }
   function addMsg(who, html, cls) {

@@ -120,16 +120,16 @@
       var i = new Image(); i.onload = function () { res(true); }; i.onerror = function () { res(false); }; i.src = url;
     });
   }
-  function hostAvInner() { return okImg.avatar ? '<img src="' + esc(M.host.avatar) + '" alt="" width="128" height="128" decoding="async">' : '<svg viewBox="0 0 100 100"><use href="#mascot"/></svg>'; }
+  function hostAvInner() { return okImg.avatar ? '<img src="' + esc(M.host.avatar) + '" alt="Lucky" width="128" height="128" decoding="async">' : '<svg viewBox="0 0 100 100"><use href="#mascot"/></svg>'; }
   function hostAv() { return lastWho === "host" ? '<span class="av ghost"></span>' : '<span class="av' + (okImg.avatar ? " photo" : "") + '">' + hostAvInner() + "</span>"; }
   function applyHostImages() {
     var a = $("hostAv"); if (a) { a.innerHTML = hostAvInner(); a.classList.toggle("photo", !!okImg.avatar); }
     Array.prototype.forEach.call(document.querySelectorAll(".msg .av:not(.ghost)"), function (el) { el.innerHTML = hostAvInner(); el.classList.toggle("photo", !!okImg.avatar); });
     if (okImg.hostCard) {
-      $("heroImg").src = M.host.card; $("heroCard").hidden = false; $("heroMas").style.display = "none";
+      $("heroImg").src = M.host.card; $("heroImg").alt = "Lucky"; $("heroCard").hidden = false; $("heroMas").style.display = "none";
       var me = $("duoMe");
       var src = okImg.avatar ? M.host.avatar : M.host.card;
-      me.innerHTML = '<img class="cut" src="' + esc(src) + '" alt="" decoding="async">'; me.classList.add("photo");
+      me.innerHTML = '<img class="cut" src="' + esc(src) + '" alt="Lucky" decoding="async">'; me.classList.add("photo");
     }
   }
   Promise.all([probe(M.host && M.host.avatar), probe(M.host && M.host.card)]).then(function (r) { okImg.avatar = r[0]; okImg.hostCard = r[1]; applyHostImages(); });
@@ -140,7 +140,7 @@
     if (!m || !m.card) return;
     probe(m.card).then(function (ok) {
       if (!ok || mascotKey(state.showingAlt ? state.result.second : state.result.first, state.answers.pref) !== k) return;
-      $("rMascotImg").src = m.card; $("rMascotQ").textContent = m.caption || ""; $("rMascotQ").hidden = !m.caption; box.setAttribute("data-kind", k); box.hidden = false; $("rvWrap").classList.add("has-m");
+      $("rMascotImg").src = m.card; $("rMascotImg").alt = m.caption || ""; $("rMascotQ").textContent = m.caption || ""; $("rMascotQ").hidden = !m.caption; box.setAttribute("data-kind", k); box.hidden = false; $("rvWrap").classList.add("has-m");
     });
   }
   function addMsg(who, html, cls) {
