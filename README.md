@@ -121,7 +121,7 @@ Red TODO chips only where a real number or term is still missing (`showTodoMarks
 - **Taboobet** welcome euro cap (we have 400% + 400 FS, not a max €).
 - **Live-casino eligibility** for every brand (no `liveCasino` boost until confirmed).
 - **Advertised expiry** besides Pike's 24h-after-registration welcome window (other brands: neutral "galiojimą patikrink pas operatorių").
-- **Legal footer**: real URLs for "Atsakingas lošimas", "Privatumo politika", "Taisyklės"; official helpline in `legal3`.
+- **Legal footer**: real URLs for "Atsakingas lošimas", "Privatumo politika", "Taisyklės".
 - **Taboobet December**: commercial may drop the brand — flip `enabled: false`.
 - Compliance: check LT rules for bonus advertising wording and the affiliate disclosure before launch.
 

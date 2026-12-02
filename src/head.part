@@ -421,7 +421,6 @@ main{flex:1;display:flex;flex-direction:column;position:relative}
   <footer class="legal">
     <p><span class="age2">18+</span><span id="lgl1"></span></p>
     <p id="lgl2"></p>
-    <p id="lgl3"></p>
     <div class="ls" id="lgLinks"></div>
   </footer>
 </div>

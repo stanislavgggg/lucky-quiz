@@ -47,7 +47,7 @@
   $("lockTxt").textContent = T.lockHint; $("lockBtn").setAttribute("aria-label", T.lockHint); $("boomTxt").textContent = T.boom;
   $("rCtaT").textContent = T.cta; $("rNote").textContent = T.ctaNote; $("rCodeL").textContent = T.lblCode; $("rCopy").textContent = T.copy;
   $("redoBtn").textContent = T.redo;
-  $("lgl1").textContent = T.legal1; $("lgl2").textContent = T.legal2; $("lgl3").textContent = T.legal3;
+  $("lgl1").textContent = T.legal1; $("lgl2").textContent = T.legal2;
   $("lgLinks").innerHTML = T.legalLinks.map(function (l) { return '<a href="' + esc(l.href) + '" target="_blank" rel="noopener">' + esc(l.label) + "</a>"; }).join("");
 
   /* Attribute-based matcher. See README "Matching".

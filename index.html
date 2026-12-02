@@ -421,7 +421,6 @@ main{flex:1;display:flex;flex-direction:column;position:relative}
   <footer class="legal">
     <p><span class="age2">18+</span><span id="lgl1"></span></p>
     <p id="lgl2"></p>
-    <p id="lgl3"></p>
     <div class="ls" id="lgLinks"></div>
   </footer>
 </div>
@@ -519,7 +518,6 @@ var CONFIG = {
     redo: "Pradėti iš naujo",
     legal1: "Tik 18+. Lošimai gali sukelti priklausomybę. Žaisk atsakingai.",
     legal2: "Tai reklaminis turinys: už registracijas per mūsų nuorodas galime gauti komisinį atlygį. Pasiūlymų sąlygos priklauso nuo operatoriaus. „Atitikimas“ – pramoginis skaičius pagal tavo atsakymus, o ne garantija.",
-    legal3: "Jei lošimai kelia problemų – kreipkis pagalbos: [TODO: oficiali pagalbos linija].",
     legalLinks: [
       { label: "Atsakingas lošimas", href: "https://example.com/TODO-atsakingas-zaidimas" },  // TODO real URL
       { label: "Privatumo politika",  href: "https://example.com/TODO-privatumas" },           // TODO real URL
@@ -795,7 +793,7 @@ var CONFIG = {
   $("lockTxt").textContent = T.lockHint; $("lockBtn").setAttribute("aria-label", T.lockHint); $("boomTxt").textContent = T.boom;
   $("rCtaT").textContent = T.cta; $("rNote").textContent = T.ctaNote; $("rCodeL").textContent = T.lblCode; $("rCopy").textContent = T.copy;
   $("redoBtn").textContent = T.redo;
-  $("lgl1").textContent = T.legal1; $("lgl2").textContent = T.legal2; $("lgl3").textContent = T.legal3;
+  $("lgl1").textContent = T.legal1; $("lgl2").textContent = T.legal2;
   $("lgLinks").innerHTML = T.legalLinks.map(function (l) { return '<a href="' + esc(l.href) + '" target="_blank" rel="noopener">' + esc(l.label) + "</a>"; }).join("");
 
   /* Attribute-based matcher. See README "Matching".

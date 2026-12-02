@@ -90,7 +90,6 @@ var CONFIG = {
     redo: "Pradėti iš naujo",
     legal1: "Tik 18+. Lošimai gali sukelti priklausomybę. Žaisk atsakingai.",
     legal2: "Tai reklaminis turinys: už registracijas per mūsų nuorodas galime gauti komisinį atlygį. Pasiūlymų sąlygos priklauso nuo operatoriaus. „Atitikimas“ – pramoginis skaičius pagal tavo atsakymus, o ne garantija.",
-    legal3: "Jei lošimai kelia problemų – kreipkis pagalbos: [TODO: oficiali pagalbos linija].",
     legalLinks: [
       { label: "Atsakingas lošimas", href: "https://example.com/TODO-atsakingas-zaidimas" },  // TODO real URL
       { label: "Privatumo politika",  href: "https://example.com/TODO-privatumas" },           // TODO real URL
