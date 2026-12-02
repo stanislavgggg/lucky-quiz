@@ -46,7 +46,7 @@ Check the avatar crop on the real art and tweak `--face "l,t,r,b"` (fractions). 
 | `matchPct` | `{min:89, max:98}`. Shown % is scaled from the brand's score vs the min/max scores of all enabled brands for these answers. **Fun fit number, not a real statistic** (the footer says so). |
 | `passParams`, `passKeys`, `prefParam` | URL param passthrough to `ctaUrl` (see below). |
 | `enabled` (per brand) | `false` drops that brand from matching and results in one line. Taboobet stays `true`; commercial may switch it off for December. |
-| `deadline` (per brand) | `registration24h` (Pike only): result card says the welcome bonus is valid **within 24h after registration** — no fake landing-page countdown. `null` = no advertised deadline, countdown hidden. |
+| `deadline` (per brand) | `registration24h` (Pike only): stylish 24h countdown from first visit (`lgq_v2_first`, never resets). Copy states the real rule: the welcome bonus is valid **24h after registration**. Expired: a graceful note, no timer reset. `null` = no timer. |
 | `showTodoMarks` | `true` = remaining unknown fields render a red **TODO** chip. |
 | `matchMs`, `matchAutoMs`, `typingMs` | Animation timings. |
 | `track(event, data)` | Pushes to `window.dataLayer` and `console.log("[track]")`. No external scripts. |

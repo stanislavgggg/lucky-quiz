@@ -78,9 +78,10 @@ var CONFIG = {
     lblSafety: "Apsauga",
     lblCode: "Bonuso kodas", copy: "Kopijuoti", copied: "Nukopijuota ✓",
     codeAuto: "Kodas pritaikomas automatiškai",
-    cdLabel: "Šis pasiūlymas tau rezervuotas dar",   // unused: no visit-based reservation window
-    cdOver: "Pasiūlymo rezervacija baigėsi – sąlygas patikrink pas operatorių.",
-    cdReg24: "Sveikinimo bonusas galioja 24 val. po registracijos",
+    cdLabel: "Šis pasiūlymas tau rezervuotas dar",   // unused (old reservation wording)
+    cdOver: "Pasiūlymo rezervacija baigėsi – sąlygas patikrink pas operatorių.", // unused
+    cdReg24: "Bonusas galioja 24 val. po registracijos – užsiregistruok ir nepraleisk!",
+    cdReg24Over: "Sveikinimo bonusas galioja 24 val. po registracijos. Jei jau užsiregistravai – sąlygas patikrink pas operatorių.",
     cta: "Pasiimti bonusą",
     ctaNote: "Atsidarys partnerio svetainė. Sąlygos – pas operatorių, jos gali keistis.",
     alt: "Kitas variantas →",

@@ -417,12 +417,25 @@
     var cd = $("rCd"), tm = cd.querySelector(".tm");
     var key = state.showingAlt ? (state.result && state.result.second) : (state.result && state.result.first);
     var b = (key && CONFIG.brands[key]) || {};
-    // Honest deadline only: Pike welcome is valid within 24h after registration.
-    // No ticking "reserved on this landing" clock — that would be a fake window.
+    // Pike only: stylish 24h countdown from first visit (localStorage, never resets).
+    // Copy frames it as the real rule: welcome bonus is valid 24h after registration.
     if (b.deadline === "registration24h") {
-      cd.hidden = false; cd.classList.add("plain"); cd.classList.remove("over");
+      cd.hidden = false;
+      cd.classList.remove("plain");
+      var left = deadline - Date.now();
+      if (left <= 0) {
+        cd.classList.add("over");
+        $("rCdL").textContent = T.cdReg24Over;
+        if (tm) tm.hidden = true;
+        clearInterval(cdTimer);
+        return;
+      }
+      cd.classList.remove("over");
       $("rCdL").textContent = T.cdReg24;
-      if (tm) tm.hidden = true;
+      if (tm) tm.hidden = false;
+      var s = Math.floor(left / 1000), h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+      var pad = function (n) { return (n < 10 ? "0" : "") + n; };
+      $("cdH").textContent = pad(h); $("cdM").textContent = pad(m); $("cdS").textContent = pad(sec);
       return;
     }
     cd.hidden = true;
