@@ -30,7 +30,7 @@ Config: `CONFIG.mascots` (top of the script). Files are served by `server.js` fr
 
 `mascots.byPref` maps the primary preference -> mascot; `brands.<x>.mascot` overrides per brand. **If a file is missing/blocked the page silently falls back to the inline SVG mascot / emoji** (tested). A missing file shows one 404 in the network log – expected.
 
-**Currently `assets/` contains STAND-IN images (emoji on purple) just to test the pipeline – replace with the real art:**
+**`assets/` now has the real transparent-background mascots as WebP (alpha kept).** Source PNGs live in `src-mascots/` (gitignored). Re-run if the art changes:
 ```
 python3 tools/make-assets.py --devil devil.png --cat cat.png --fox fox.png      # -> 128px avatar + 3x 720px WebP q78 (alpha kept for transparent PNGs)
 ```

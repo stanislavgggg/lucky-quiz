@@ -99,7 +99,9 @@
     Array.prototype.forEach.call(document.querySelectorAll(".msg .av:not(.ghost)"), function (el) { el.innerHTML = hostAvInner(); el.classList.toggle("photo", !!okImg.avatar); });
     if (okImg.hostCard) {
       $("heroImg").src = M.host.card; $("heroCard").hidden = false; $("heroMas").style.display = "none";
-      var me = $("duoMe"); me.innerHTML = '<img class="cut" src="' + esc(M.host.card) + '" alt="" decoding="async">'; me.classList.add("photo");
+      var me = $("duoMe");
+      var src = okImg.avatar ? M.host.avatar : M.host.card;
+      me.innerHTML = '<img class="cut" src="' + esc(src) + '" alt="" decoding="async">'; me.classList.add("photo");
     }
   }
   Promise.all([probe(M.host && M.host.avatar), probe(M.host && M.host.card)]).then(function (r) { okImg.avatar = r[0]; okImg.hostCard = r[1]; applyHostImages(); });
@@ -110,7 +112,7 @@
     if (!m || !m.card) return;
     probe(m.card).then(function (ok) {
       if (!ok || mascotKey(state.showingAlt ? state.result.second : state.result.first, state.answers.pref) !== k) return;
-      $("rMascotImg").src = m.card; $("rMascotQ").textContent = m.caption || ""; $("rMascotQ").hidden = !m.caption; box.hidden = false; $("rvWrap").classList.add("has-m");
+      $("rMascotImg").src = m.card; $("rMascotQ").textContent = m.caption || ""; $("rMascotQ").hidden = !m.caption; box.setAttribute("data-kind", k); box.hidden = false; $("rvWrap").classList.add("has-m");
     });
   }
   function addMsg(who, html, cls) {
