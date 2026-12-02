@@ -1,0 +1,9 @@
+{
+  "name": "quiz-landing",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Lucky Guru LT quiz landing: match a brand to what the user plays",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" }
+}

@@ -1,0 +1,117 @@
+/* =====================================================================
+   CONFIG — everything editable lives here: texts (i18n), questions, brands,
+   scoring and tracking. Items tagged TODO are PLACEHOLDERS awaiting real values.
+   While CONFIG.showTodoMarks is true, every placeholder field renders a red TODO chip
+   so nothing invented can be mistaken for a real offer. Set it to false only after
+   all TODOs are replaced.
+   ===================================================================== */
+var CONFIG = {
+  lang: "lt",
+  passParams: true,              // append landing URL params (utm_*, click ids, email id) to brand ctaUrl
+  prefParam: "quiz_pref",        // chosen preference (slots|live|freespins|cashback) is appended under this name; "" = off
+  passKeys: /^(utm_[a-z0-9_]+|gclid|fbclid|ttclid|msclkid|clickid|click_id|cid|sub_id|subid|sub\d*|aff_sub\d*|s\d|eid|email_id|emid|uid)$/i,
+  offerWindowHours: 24,          // countdown = first visit + this many hours (stored in localStorage; never resets)
+  showTodoMarks: true,           // TODO: set false at launch
+  matchMs: 2400,                 // length of the "calculating" animation
+  matchAutoMs: 3200,             // time on the "Tai match!" splash before auto-advancing to the blurred reveal (0 = tap only)
+  matchPct: { min: 89, max: 98 },// shown "atitikimas" = min + (max-min) * (winner score / max possible score for that brand)
+  typingMs: { min: 550, perChar: 14, max: 1300 },
+  storagePrefix: "lgq_v2_",
+
+  /* ---------- mascots (swap images here; paths are served from /assets/) ----------
+     avatar = small square (~128px, face crop), card = ~720px square/portrait. Transparent PNG/WebP versions can be dropped in under the same
+     names, or change the paths. If a file is missing the page silently falls back to the inline SVG mascot / emoji.
+     byPref picks the result-card mascot from the primary preference; brands.<x>.mascot overrides it. */
+  mascots: {
+    host: { avatar: "/assets/host-avatar.webp", card: "/assets/host-card.webp" },   // devil girl (chat avatar, hero, "Tai match!")
+    cat:  { card: "/assets/cat-card.webp", caption: "Saugus startas" },               // black cat on clover chips (cashback / live)
+    fox:  { card: "/assets/fox-card.webp", caption: "Sukimų specialistas" },          // fox with golden cards (slots / free spins)
+    byPref: { slots: "fox", freespins: "fox", cashback: "cat", live: "cat" }
+  },
+  dataLayerName: "dataLayer",
+
+  /* ---------- i18n (Lithuanian) ---------- */
+  t: {
+    ribbon: "Tik mūsų bendruomenei",
+    heroTitle: "Rask savo <em>bonusą</em> per 15 sekundžių",
+    heroSay: "Ei! 👋 Aš Lucky. Pasikalbam 15 sekundžių – ir surasiu vieną bonusą, kuris tikrai tau tinka.",
+    start: "Pradėti pokalbį",
+    perks: ["⏱ 15 sek.", "🎯 1 pasiūlymas", "✍️ Nieko nereikia įvesti"],
+    hostName: "Lucky", hostOn: "prisijungęs", chatTag: "Tik mūsų bendruomenei",
+    chat: {
+      hi: "Ei! 👋 Aš Lucky – mūsų bendruomenės bonusų medžiotoja.",
+      intro: "Per 15 sekundžių surasiu pasiūlymą, kuris tinka tau. Jokių anketų – tik 3 žingsniai.",
+      go: "Pirmyn! 🔥",
+      swipeIntro: "1/3 · Pradedam nuo žaidimų. Braukiam kaip pažinčių programėlėje: į dešinę – patinka 💚, į kairę – nepatinka ✖️",
+      swipeLikeBtn: "Patinka", swipeNopeBtn: "Ne", likeStamp: "Patinka!", nopeStamp: "Ne",
+      swipeLeft: "Kairėn – ne", swipeRight: "Dešinėn – patinka",
+      likedNone: "🙅 Nieko netiko", likedSome: "💚 {list}",
+      swipeReply: "Skonis – ugnis 🔥 Eime toliau!",
+      swipeNoneReply: "Nieko netiko? 😅 Gerai, pradėsim nuo slotų – klasika.",
+      amountQ: "2/3 · Su kokia suma paprastai pradedi?",
+      amountReply: "Supratau 👌",
+      prioQ: "3/3 · Ir paskutinis: kas tau svarbiausia?",
+      calc: "Puiku! Jau skaičiuoju… 🧮"
+    },
+    matchTitle: "Skaičiuojame atitikimą…",
+    matchSteps: ["Skaitome tavo atsakymus…", "Lyginame pasiūlymus…", "Renkame tinkamiausią…"],
+    bigMatch: "Tai match!",
+    pctLabel: "atitikimas",
+    matchSub: "Tavo pasiūlymas jau laukia 😏",
+    see: "Pažiūrėti, kas tau tinka 👀",
+    revealTitle: "Pažiūrėk, kas tau tinka",
+    revealUnlocked: "Tavo pasiūlymas!",
+    lockHint: "Paliesk, kad atidengtum 👆",
+    boom: "BUM!",
+    frames: {
+      slots: "Slotų mėgėjui – štai kas tau tinka:",
+      live: "Live kazino mėgėjui – štai kas tau tinka:",
+      freespins: "Sukimų medžiotojui – štai kas tau tinka:",
+      cashback: "Tam, kam svarbi apsauga – štai kas tau tinka:"
+    },
+    lblMin: "Minimalus įnašas",
+    lblWager: "Statymo sąlyga",
+    lblExpiry: "Galioja",
+    lblSafety: "Apsauga",
+    lblCode: "Bonuso kodas", copy: "Kopijuoti", copied: "Nukopijuota ✓",
+    cdLabel: "Šis pasiūlymas tau rezervuotas dar",
+    cdOver: "Pasiūlymo langas baigėsi – sąlygas patikrink pas operatorių.",
+    cta: "Pasiimti bonusą",
+    ctaNote: "Atsidarys partnerio svetainė. Sąlygos – pas operatorių, jos gali keistis.",
+    alt: "Kitas variantas →",
+    altBack: "← Grįžti prie pirmo varianto",
+    altTag: "Antras variantas",
+    redo: "Pradėti iš naujo",
+    legal1: "Tik 18+. Lošimai gali sukelti priklausomybę. Žaisk atsakingai.",
+    legal2: "Tai reklaminis turinys: už registracijas per mūsų nuorodas galime gauti komisinį. Pasiūlymų sąlygos priklauso nuo operatoriaus. „Atitikimas“ – pramoginis skaičius pagal tavo atsakymus, ne garantija.",
+    legal3: "Jei lošimai kelia problemų – kreipkis pagalbos: [TODO: oficiali pagalbos linija].",
+    legalLinks: [
+      { label: "Atsakingas žaidimas", href: "https://example.com/TODO-atsakingas-zaidimas" },  // TODO real URL
+      { label: "Privatumo politika",  href: "https://example.com/TODO-privatumas" },           // TODO real URL
+      { label: "Taisyklės",           href: "https://example.com/TODO-taisykles" }             // TODO real URL
+    ]
+  },
+
+  /* ---------- questions ----------
+     pref   = swipe deck (right = like, left = nope). Every liked card adds its scoring points; the FIRST liked card is the "primary" preference.
+     amount / prio = tap chips. */
+  questions: {
+    pref: [
+      { v: "slots",     icon: "🎰", title: "Slotai",           desc: "Sukasi būgnai, krenta laimėjimai" },
+      { v: "live",      icon: "🃏", title: "Live kazino",      desc: "Gyvi dilerių stalai" },
+      { v: "freespins", icon: "🌀", title: "Nemokami sukimai", desc: "Daugiau sukimų už tą patį" },
+      { v: "cashback",  icon: "🛡️", title: "Cashback",         desc: "Dalis pralaimėjimų grįžta" }
+    ],
+    amount: [
+      { v: "10", icon: "🪙", title: "10 €",  desc: "Pabandyti" },
+      { v: "20", icon: "💶", title: "20 €",  desc: "Įprastas startas" },
+      { v: "50", icon: "💎", title: "50 €+", desc: "Žaidžiu rimčiau" }
+    ],
+    prio: [
+      { v: "bigbonus", icon: "💰", title: "Didžiausias bonusas" },
+      { v: "spins",    icon: "🌀", title: "Sukimai be vargo" },
+      { v: "safety",   icon: "🛡️", title: "Apsauga nuo nesėkmės" },
+      { v: "fast",     icon: "⚡", title: "Greiti išmokėjimai" }
+    ]
+  },
+

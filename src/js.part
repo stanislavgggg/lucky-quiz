@@ -1,0 +1,421 @@
+
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var T = CONFIG.t, C = T.chat, Q = CONFIG.questions;
+  var CANCEL = { cancelled: true };
+  var reduced = false;
+  try { reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+  var store = (function () { try { var k = "__t"; localStorage.setItem(k, "1"); localStorage.removeItem(k); return localStorage; } catch (e) { return null; } })();
+  var mem = {};
+  function sGet(k) { try { return store ? store.getItem(CONFIG.storagePrefix + k) : (mem[k] || null); } catch (e) { return null; } }
+  function sSet(k, v) { try { if (store) store.setItem(CONFIG.storagePrefix + k, v); else mem[k] = v; } catch (e) {} }
+  function sDel(k) { try { if (store) store.removeItem(CONFIG.storagePrefix + k); delete mem[k]; } catch (e) {} }
+  var track = CONFIG.track;
+  var qs = new URLSearchParams(location.search);
+  if (qs.get("reset") === "1") { ["first", "answers", "revealed"].forEach(sDel); }
+
+  /* ---------- first-visit timestamp (honest window, never reset) ---------- */
+  var first = parseInt(sGet("first"), 10);
+  if (!first || isNaN(first)) { first = Date.now(); sSet("first", String(first)); }
+  var deadline = first + CONFIG.offerWindowHours * 3600 * 1000;
+
+  var state = { answers: {}, result: null, pct: 0, altPct: 0, showingAlt: false, token: 0, revealed: sGet("revealed") === "1", matchTimer: null };
+  var screens = { hero: $("s-hero"), chat: $("s-chat"), match: $("s-match"), res: $("s-res") };
+
+  function show(name) {
+    var cur = document.querySelector(".screen.on"), next = screens[name];
+    function swap() { if (cur) cur.classList.remove("on", "out"); next.classList.add("on"); window.scrollTo(0, 0); }
+    if (cur && cur !== next && !reduced) { cur.classList.add("out"); setTimeout(swap, 170); } else swap();
+  }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function todoChip(on) { return on && CONFIG.showTodoMarks ? '<span class="todo">TODO</span>' : ""; }
+  function vibrate(p) { try { if (!reduced && navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
+  function wait(ms) { return new Promise(function (r) { setTimeout(r, reduced ? Math.min(ms, 60) : ms); }); }
+  function chk(t) { if (t !== state.token) throw CANCEL; }
+
+  /* ---------- static texts ---------- */
+  document.documentElement.lang = CONFIG.lang;
+  $("ribbon").textContent = "★ " + T.ribbon + " ★";
+  $("heroTitle").innerHTML = T.heroTitle;
+  $("heroSay").textContent = T.heroSay;
+  $("startTxt").textContent = T.start;
+  $("perks").innerHTML = T.perks.map(function (p) { return '<span class="pill">' + esc(p) + "</span>"; }).join("");
+  $("hostName").textContent = T.hostName; $("hostOn").textContent = T.hostOn; $("chatTag").textContent = T.chatTag;
+  $("mTitle").textContent = T.matchTitle;
+  $("bigMatch").textContent = T.bigMatch; $("bPctL").textContent = T.pctLabel; $("mSub").textContent = T.matchSub; $("seeBtn").textContent = T.see;
+  $("lockTxt").textContent = T.lockHint; $("lockBtn").setAttribute("aria-label", T.lockHint); $("boomTxt").textContent = T.boom;
+  $("rCtaT").textContent = T.cta; $("rNote").textContent = T.ctaNote; $("rCodeL").textContent = T.lblCode; $("rCopy").textContent = T.copy;
+  $("redoBtn").textContent = T.redo;
+  $("lgl1").textContent = T.legal1; $("lgl2").textContent = T.legal2; $("lgl3").textContent = T.legal3;
+  $("lgLinks").innerHTML = T.legalLinks.map(function (l) { return '<a href="' + esc(l.href) + '" target="_blank" rel="noopener">' + esc(l.label) + "</a>"; }).join("");
+
+  /* ---------- scoring ---------- */
+  function score(a) {
+    var tot = {};
+    CONFIG.brandOrder.forEach(function (b) { tot[b] = 0; });
+    function add(map) { for (var b in map) if (tot[b] !== undefined) tot[b] += map[b]; }
+    (a.likes && a.likes.length ? a.likes : (a.pref ? [a.pref] : [])).forEach(function (p) { add(CONFIG.scoring.pref[p] || {}); });
+    if (a.amount) add(CONFIG.scoring.amount[a.amount] || {});
+    if (a.prio) add(CONFIG.scoring.prio[a.prio] || {});
+    var ranked = CONFIG.brandOrder.slice().sort(function (x, y) { return tot[y] - tot[x] || CONFIG.brandOrder.indexOf(x) - CONFIG.brandOrder.indexOf(y); });
+    return { totals: tot, ranked: ranked };
+  }
+  var maxRef = (function () {
+    var sum = 0;
+    for (var q in CONFIG.scoring) { var m = 0; for (var a in CONFIG.scoring[q]) for (var b in CONFIG.scoring[q][a]) m = Math.max(m, CONFIG.scoring[q][a][b]); sum += m; }
+    return sum || 1;
+  })();
+  function pctFor(total) {
+    var r = Math.max(0, Math.min(1, total / maxRef)), p = CONFIG.matchPct;
+    return p.min + Math.round((p.max - p.min) * r);
+  }
+  function computeResult() {
+    var r = score(state.answers);
+    state.result = { first: r.ranked[0], second: r.ranked[1], totals: r.totals };
+    state.pct = pctFor(r.totals[r.ranked[0]]);
+    state.altPct = pctFor(r.totals[r.ranked[1]]);
+  }
+
+  /* ---------- chat engine ---------- */
+  var msgs = $("msgs"), tray = $("tray"), lastWho = null;
+  function scrollEnd() {
+    var r = $("chatEnd").getBoundingClientRect();
+    window.scrollTo({ top: Math.max(0, window.scrollY + r.bottom - innerHeight + 18), behavior: reduced ? "auto" : "smooth" });
+  }
+  function setProgress(p) { $("pbar").style.width = p + "%"; $("pbarWrap").setAttribute("aria-valuenow", String(p)); }
+  /* ---------- mascot images (optional; fall back to SVG/emoji when a file is missing) ---------- */
+  var M = CONFIG.mascots || {}, okImg = {};
+  function probe(url) {
+    return new Promise(function (res) {
+      if (!url) return res(false);
+      var i = new Image(); i.onload = function () { res(true); }; i.onerror = function () { res(false); }; i.src = url;
+    });
+  }
+  function hostAvInner() { return okImg.avatar ? '<img src="' + esc(M.host.avatar) + '" alt="" width="128" height="128" decoding="async">' : '<svg viewBox="0 0 100 100"><use href="#mascot"/></svg>'; }
+  function hostAv() { return lastWho === "host" ? '<span class="av ghost"></span>' : '<span class="av' + (okImg.avatar ? " photo" : "") + '">' + hostAvInner() + "</span>"; }
+  function applyHostImages() {
+    var a = $("hostAv"); if (a) { a.innerHTML = hostAvInner(); a.classList.toggle("photo", !!okImg.avatar); }
+    Array.prototype.forEach.call(document.querySelectorAll(".msg .av:not(.ghost)"), function (el) { el.innerHTML = hostAvInner(); el.classList.toggle("photo", !!okImg.avatar); });
+    if (okImg.hostCard) {
+      $("heroImg").src = M.host.card; $("heroCard").hidden = false; $("heroMas").style.display = "none";
+      var me = $("duoMe"); me.innerHTML = '<img class="cut" src="' + esc(M.host.card) + '" alt="" decoding="async">'; me.classList.add("photo");
+    }
+  }
+  Promise.all([probe(M.host && M.host.avatar), probe(M.host && M.host.card)]).then(function (r) { okImg.avatar = r[0]; okImg.hostCard = r[1]; applyHostImages(); });
+  function mascotKey(brandKey, pref) { var b = CONFIG.brands[brandKey]; return (b && b.mascot) || (M.byPref && M.byPref[pref]) || null; }
+  function applyResultMascot(brandKey) {
+    var k = mascotKey(brandKey, state.answers.pref), box = $("rMascot"), m = k && M[k];
+    box.hidden = true; $("rvWrap").classList.remove("has-m");
+    if (!m || !m.card) return;
+    probe(m.card).then(function (ok) {
+      if (!ok || mascotKey(state.showingAlt ? state.result.second : state.result.first, state.answers.pref) !== k) return;
+      $("rMascotImg").src = m.card; $("rMascotQ").textContent = m.caption || ""; $("rMascotQ").hidden = !m.caption; box.hidden = false; $("rvWrap").classList.add("has-m");
+    });
+  }
+  function addMsg(who, html, cls) {
+    var d = document.createElement("div");
+    d.className = "msg " + who + (cls ? " " + cls : "");
+    d.innerHTML = (who === "host" ? hostAv() : "") + '<div class="bub">' + html + "</div>";
+    msgs.appendChild(d); lastWho = who; scrollEnd(); return d;
+  }
+  function say(text) {
+    var t = state.token, ty = addMsg("host", "<i></i><i></i><i></i>", "typing");
+    var tm = CONFIG.typingMs, ms = Math.min(tm.max, tm.min + text.length * tm.perChar);
+    return wait(ms).then(function () {
+      if (t !== state.token) throw CANCEL;
+      ty.parentNode && ty.parentNode.removeChild(ty); lastWho = msgs.lastElementChild ? (msgs.lastElementChild.classList.contains("host") ? "host" : "me") : null;
+      addMsg("host", esc(text));
+    });
+  }
+  function setTray(node) { tray.innerHTML = ""; if (node) tray.appendChild(node); scrollEnd(); }
+  function chips(opts, kind, qid) {
+    var t = state.token;
+    return new Promise(function (resolve, reject) {
+      var box = document.createElement("div");
+      box.className = "chips" + (kind === "three" ? " three" : kind === "grid" ? " grid" : "");
+      box.innerHTML = opts.map(function (o) {
+        return '<button type="button" class="chip" data-v="' + esc(o.v) + '">' + (o.icon ? '<span class="ci">' + o.icon + "</span>" : "") + "<span>" + esc(o.title) + "</span></button>";
+      }).join("");
+      Array.prototype.forEach.call(box.querySelectorAll(".chip"), function (b) {
+        b.addEventListener("click", function () {
+          if (box.getAttribute("data-done")) return; box.setAttribute("data-done", "1");
+          b.classList.add("picked"); vibrate(12);
+          var o = opts.filter(function (x) { return x.v === b.getAttribute("data-v"); })[0];
+          setTimeout(function () {
+            if (t !== state.token) return reject(CANCEL);
+            setTray(null); addMsg("me", (o.icon ? o.icon + " " : "") + esc(o.title)); resolve(o);
+          }, reduced ? 30 : 280);
+        });
+      });
+      setTray(box);
+    });
+  }
+
+  /* ---------- swipe deck ---------- */
+  var deckActive = null;
+  function deck() {
+    var t = state.token;
+    return new Promise(function (resolve, reject) {
+      var stack = [], liked = [], nope = [], busy = false;
+      var wrap = document.createElement("div"); wrap.className = "deck-wrap";
+      wrap.innerHTML = '<div class="deck" id="deck" role="group" aria-label="' + esc(C.swipeIntro) + '"></div>' +
+        '<div class="swbtns"><button type="button" class="sb no" id="sbNo" aria-label="' + esc(C.swipeNopeBtn) + '">✖️</button><button type="button" class="sb yes" id="sbYes" aria-label="' + esc(C.swipeLikeBtn) + '">💚</button></div>' +
+        '<div class="sbl">' + esc(C.swipeLeft) + " · " + esc(C.swipeRight) + "</div>";
+      setTray(wrap);
+      var deckEl = wrap.querySelector("#deck");
+      Q.pref.slice().reverse().forEach(function (o) {
+        var el = document.createElement("div");
+        el.className = "card"; el.setAttribute("data-v", o.v);
+        el.innerHTML = '<span class="stamp like">' + esc(C.likeStamp) + '</span><span class="stamp nope">' + esc(C.nopeStamp) + '</span>' +
+          '<div class="em">' + o.icon + '</div><div><div class="ct">' + esc(o.title) + '</div><div class="cd">' + esc(o.desc) + "</div></div>";
+        deckEl.appendChild(el); stack.unshift(el);
+        bind(el);
+      });
+      layout();
+      function layout() {
+        stack.forEach(function (el, k) {
+          el.style.zIndex = String(20 - k);
+          if (k === 0) { el.style.transform = ""; el.style.opacity = "1"; }
+          else { el.style.transform = "translateY(" + (k * 13) + "px) scale(" + (1 - k * 0.05) + ") rotate(" + (k % 2 ? 1.6 : -1.6) + "deg)"; el.style.opacity = k > 2 ? "0" : "1"; }
+        });
+      }
+      function stamps(el, dx) {
+        el.querySelector(".stamp.like").style.opacity = String(Math.max(0, Math.min(1, dx / 80)));
+        el.querySelector(".stamp.nope").style.opacity = String(Math.max(0, Math.min(1, -dx / 80)));
+      }
+      function fling(el, like) {
+        if (busy || el !== stack[0]) return; busy = true;
+        var v = el.getAttribute("data-v"), dir = like ? 1 : -1;
+        el.classList.remove("drag"); stamps(el, dir * 200);
+        el.style.transition = reduced ? "opacity .05s" : "transform .4s cubic-bezier(.3,.1,.6,1), opacity .4s";
+        el.style.transform = "translate(" + dir * innerWidth * 1.1 + "px,-50px) rotate(" + dir * 26 + "deg)"; el.style.opacity = "0";
+        stack.shift(); (like ? liked : nope).push(v);
+        track("swipe", { card: v, liked: like, n: liked.length + nope.length });
+        vibrate(like ? [12, 30, 12] : 10);
+        layout();
+        setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); busy = false; }, reduced ? 60 : 420);
+        if (!stack.length) setTimeout(function () { deckActive = null; if (t !== state.token) return reject(CANCEL); resolve({ liked: liked, nope: nope }); }, reduced ? 120 : 480);
+      }
+      function bind(el) {
+        var d = null;
+        el.addEventListener("pointerdown", function (e) {
+          if (el !== stack[0] || busy) return;
+          d = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), dx: 0 };
+          try { el.setPointerCapture(e.pointerId); } catch (x) {}
+          el.classList.add("drag");
+        });
+        el.addEventListener("pointermove", function (e) {
+          if (!d || e.pointerId !== d.id) return;
+          d.dx = e.clientX - d.x; var dy = (e.clientY - d.y) * 0.35;
+          el.style.transform = "translate(" + d.dx + "px," + dy + "px) rotate(" + d.dx / 14 + "deg)"; stamps(el, d.dx);
+        });
+        function end(e) {
+          if (!d || e.pointerId !== d.id) return;
+          var dx = d.dx, v = Math.abs(dx) / Math.max(1, performance.now() - d.t); d = null;
+          if (Math.abs(dx) > 100 || (v > 0.6 && Math.abs(dx) > 30)) fling(el, dx > 0);
+          else { el.classList.remove("drag"); el.style.transform = ""; stamps(el, 0); }
+        }
+        el.addEventListener("pointerup", end); el.addEventListener("pointercancel", end);
+      }
+      wrap.querySelector("#sbNo").addEventListener("click", function () { if (stack[0]) fling(stack[0], false); });
+      wrap.querySelector("#sbYes").addEventListener("click", function () { if (stack[0]) fling(stack[0], true); });
+      deckActive = function (like) { if (stack[0]) fling(stack[0], like); };
+    });
+  }
+  document.addEventListener("keydown", function (e) {
+    if (!deckActive) return;
+    if (e.key === "ArrowRight") deckActive(true); else if (e.key === "ArrowLeft") deckActive(false);
+  });
+
+  /* ---------- chat script ---------- */
+  function titleOf(list, v) { for (var i = 0; i < list.length; i++) if (list[i].v === v) return list[i].title; return v; }
+  function runChat() {
+    var t = ++state.token;
+    msgs.innerHTML = ""; setTray(null); lastWho = null; state.answers = {}; deckActive = null; setProgress(4);
+    var ans = state.answers;
+    return say(C.hi).then(function () { return say(C.intro); })
+      .then(function () { return chips([{ v: "go", icon: "", title: C.go }], "go"); })
+      .then(function () { setProgress(10); return say(C.swipeIntro); })
+      .then(function () { return deck(); })
+      .then(function (r) {
+        chk(t);
+        ans.likes = r.liked; ans.pref = r.liked[0] || "slots";
+        var names = r.liked.map(function (v) { return titleOf(Q.pref, v); });
+        setTray(null);
+        addMsg("me", r.liked.length ? esc(C.likedSome.replace("{list}", names.join(", "))) : esc(C.likedNone));
+        track("answer", { question: "pref", answer: ans.pref, likes: r.liked.join(","), nopes: r.nope.join(",") });
+        setProgress(36);
+        return say(r.liked.length ? C.swipeReply : C.swipeNoneReply);
+      })
+      .then(function () { return say(C.amountQ); })
+      .then(function () { return chips(Q.amount, "three"); })
+      .then(function (o) { chk(t); ans.amount = o.v; track("answer", { question: "amount", answer: o.v }); setProgress(62); return say(C.amountReply); })
+      .then(function () { return say(C.prioQ); })
+      .then(function () { return chips(Q.prio, "grid"); })
+      .then(function (o) { chk(t); ans.prio = o.v; track("answer", { question: "prio", answer: o.v }); setProgress(100); return say(C.calc); })
+      .then(function () { return wait(450); })
+      .then(function () { chk(t); startMatch(); })
+      .catch(function (e) { if (e !== CANCEL) { try { console.error(e); } catch (x) {} } });
+  }
+
+  /* ---------- matching + "Tai match!" ---------- */
+  var CHECKIC = "";
+  function startMatch() {
+    computeResult();
+    sSet("answers", JSON.stringify(state.answers)); sDel("revealed"); state.revealed = false;
+    $("scan").style.display = ""; $("boom").classList.remove("on");
+    $("mArc").style.strokeDashoffset = "327"; $("mPct").textContent = "0%";
+    show("match");
+    var arc = $("mArc"), pc = $("mPct"), st = $("mStep"), dur = reduced ? 400 : CONFIG.matchMs, t0 = performance.now(), stepI = -1;
+    function frame(now) {
+      var p = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - p, 2);
+      arc.style.strokeDashoffset = String(327 * (1 - e)); pc.textContent = Math.round(e * 100) + "%";
+      var si = Math.min(T.matchSteps.length - 1, Math.floor(p * T.matchSteps.length));
+      if (si !== stepI) { stepI = si; st.textContent = T.matchSteps[si]; }
+      if (p < 1) requestAnimationFrame(frame); else setTimeout(splash, reduced ? 0 : 250);
+    }
+    requestAnimationFrame(frame);
+  }
+  function splash() {
+    $("scan").style.display = "none";
+    var b = $("boom"); b.classList.add("on");
+    track("match_view", { brand: state.result.first, pct: state.pct });
+    var el = $("bPct"), t0 = performance.now(), dur = reduced ? 1 : 900;
+    (function f(now) { var p = Math.min(1, (now - t0) / dur); el.textContent = Math.round(state.pct * (1 - Math.pow(1 - p, 3))) + "%"; if (p < 1) requestAnimationFrame(f); })(t0);
+    burst(); vibrate([30, 40, 30]);
+    clearTimeout(state.matchTimer);
+    if (CONFIG.matchAutoMs > 0) state.matchTimer = setTimeout(function () { if (screens.match.classList.contains("on")) showResult(true); }, CONFIG.matchAutoMs);
+  }
+  $("seeBtn").addEventListener("click", function () { clearTimeout(state.matchTimer); showResult(true); });
+
+  /* ---------- result (blurred reveal -> unlocked) ---------- */
+  var cdTimer = null;
+  function buildUrl(b) {
+    var url = b.ctaUrl, add = [];
+    if (CONFIG.passParams) qs.forEach(function (v, k) { if (CONFIG.passKeys.test(k)) add.push([k, v]); });
+    if (CONFIG.prefParam && state.answers.pref) add.push([CONFIG.prefParam, state.answers.pref]);
+    if (!add.length) return url;
+    return url + (url.indexOf("?") === -1 ? "?" : "&") + add.map(function (p) { return encodeURIComponent(p[0]) + "=" + encodeURIComponent(p[1]); }).join("&");
+  }
+  function row(i, ic, label, val, isTodo) {
+    return '<li><span class="bi" aria-hidden="true">' + ic + "</span><div><b>" + esc(label) + '</b><span class="v">' + esc(val) + todoChip(isTodo) + "</span></div></li>";
+  }
+  function renderBrand(key, isAlt) {
+    var b = CONFIG.brands[key], pref = state.answers.pref;
+    var td = function (f) { return b.todo && b.todo.indexOf(f) !== -1; };
+    $("rFrame").textContent = isAlt ? T.altTag + " · " + b.name : (T.frames[pref] || "");
+    var lg = $("rLogo"); lg.textContent = b.initial; lg.style.background = b.color;
+    $("rName").textContent = b.name; $("rTag").textContent = b.tag || "";
+    $("rPct").textContent = (isAlt ? state.altPct : state.pct) + "% 💘"; $("rPct").title = T.pctLabel;
+    $("rHead").innerHTML = esc((b.byPref && b.byPref[pref]) || b.headline) + todoChip(td("headline"));
+    $("rBul").innerHTML = [["💶", T.lblMin, b.minDeposit, td("minDeposit")], ["🔁", T.lblWager, b.wager, td("wager")], ["⏳", T.lblExpiry, b.expiry, td("expiry")]]
+      .map(function (r, i) { return row(i, r[0], r[1], r[2], r[3]); }).join("");
+    $("rSafe").hidden = !b.safetyNet;
+    if (b.safetyNet) { $("rSafeL").textContent = T.lblSafety; $("rSafeV").textContent = b.safetyNet; }
+    $("rCode").hidden = !b.code;
+    if (b.code) { $("rCodeV").textContent = b.code; $("rCopy").textContent = T.copy; }
+    $("rCta").setAttribute("href", buildUrl(b)); $("rCta").setAttribute("data-brand", key);
+    $("altBtn").textContent = isAlt ? T.altBack : T.alt;
+    $("altBtn").hidden = !state.result.second;
+    applyResultMascot(key);
+    if (CONFIG.showTodoMarks && b.todo && b.todo.length) { try { console.warn("[TODO placeholders] " + b.name + ":", b.todo.join(", ")); } catch (e) {} }
+  }
+  function setLocked(locked) {
+    var w = $("rvWrap"), c = $("rcard");
+    w.classList.toggle("locked", locked);
+    if (locked) { c.setAttribute("inert", ""); c.setAttribute("aria-hidden", "true"); $("lockBtn").style.display = ""; }
+    else { c.removeAttribute("inert"); c.removeAttribute("aria-hidden"); }
+    $("rvTitle").textContent = locked ? T.revealTitle : T.revealUnlocked;
+  }
+  function showResult(fresh) {
+    state.showingAlt = false;
+    renderBrand(state.result.first, false);
+    setLocked(!state.revealed);
+    show("res");
+    track("result_view", { brand: state.result.first, runner_up: state.result.second, pct: state.pct, pref: state.answers.pref, amount: state.answers.amount, prio: state.answers.prio, locked: !state.revealed, returning: !fresh });
+    tick(); clearInterval(cdTimer); cdTimer = setInterval(tick, 1000);
+  }
+  function unlock() {
+    if (state.revealed) return;
+    state.revealed = true; sSet("revealed", "1");
+    setLocked(false);
+    var fx = $("boomfx"); fx.classList.remove("go"); void fx.offsetWidth; fx.classList.add("go"); setTimeout(function () { fx.classList.remove("go"); }, 900);
+    burst(); vibrate([20, 30, 20]);
+    track("reveal", { brand: state.result.first, pct: state.pct });
+  }
+  $("lockBtn").addEventListener("click", unlock);
+  function tick() {
+    var left = deadline - Date.now(), cd = $("rCd");
+    if (left <= 0) { cd.classList.add("over"); $("rCdL").textContent = T.cdOver; clearInterval(cdTimer); return; }
+    cd.classList.remove("over"); $("rCdL").textContent = T.cdLabel;
+    var s = Math.floor(left / 1000), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), sec = s % 60, p = function (n) { return (n < 10 ? "0" : "") + n; };
+    $("cdH").textContent = p(h); $("cdM").textContent = p(m); $("cdS").textContent = p(sec);
+  }
+  $("altBtn").addEventListener("click", function () {
+    state.showingAlt = !state.showingAlt;
+    var key = state.showingAlt ? state.result.second : state.result.first;
+    track("alt_view", { brand: key, showing_runner_up: state.showingAlt });
+    renderBrand(key, state.showingAlt);
+  });
+  $("rCta").addEventListener("click", function () {
+    var key = this.getAttribute("data-brand");
+    track("cta_click", { brand: key, pref: state.answers.pref, amount: state.answers.amount, prio: state.answers.prio, runner_up_shown: state.showingAlt, url: this.getAttribute("href"), seconds_left: Math.max(0, Math.round((deadline - Date.now()) / 1000)) });
+  });
+  $("rCopy").addEventListener("click", function () {
+    var code = $("rCodeV").textContent, btn = this;
+    function ok() { btn.textContent = T.copied; setTimeout(function () { btn.textContent = T.copy; }, 1800); }
+    function fb() { try { var ta = document.createElement("textarea"); ta.value = code; ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); document.body.removeChild(ta); ok(); } catch (e) {} }
+    try { navigator.clipboard.writeText(code).then(ok, fb); } catch (e) { fb(); }
+    track("code_copy", { brand: $("rCta").getAttribute("data-brand") });
+  });
+  $("redoBtn").addEventListener("click", function () {
+    clearInterval(cdTimer); clearTimeout(state.matchTimer); sDel("answers"); sDel("revealed"); state.revealed = false; state.result = null;
+    track("quiz_restart", {});
+    show("chat"); runChat();
+  });
+  $("startBtn").addEventListener("click", function () {
+    track("quiz_start", { first_visit: new Date(first).toISOString() });
+    show("chat"); runChat();
+  });
+
+  /* ---------- confetti (canvas, no libs) ---------- */
+  var cv = $("confetti"), cx = cv.getContext("2d"), parts = [], raf = null;
+  function sizeCv() { var d = Math.min(window.devicePixelRatio || 1, 2); cv.width = innerWidth * d; cv.height = innerHeight * d; cx.setTransform(d, 0, 0, d, 0, 0); }
+  window.addEventListener("resize", sizeCv); sizeCv();
+  function burst() {
+    if (reduced) return;
+    var cols = ["#c8ff1a", "#ff2e93", "#2459ff", "#27e0ff", "#ffe135", "#ffffff"];
+    var n = innerWidth < 500 ? 120 : 180;
+    for (var i = 0; i < n; i++) {
+      var a = -Math.PI / 2 + (Math.random() - .5) * 2.1, sp = 7 + Math.random() * 12;
+      parts.push({ x: innerWidth / 2, y: innerHeight * .4, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, g: .27 + Math.random() * .1, w: 7 + Math.random() * 8, h: 5 + Math.random() * 7,
+        r: Math.random() * 6.28, vr: (Math.random() - .5) * .45, c: cols[i % cols.length], life: 0, max: 100 + Math.random() * 70, o: Math.random() < .3 });
+    }
+    if (!raf) raf = requestAnimationFrame(loop);
+  }
+  function loop() {
+    cx.clearRect(0, 0, innerWidth, innerHeight);
+    parts = parts.filter(function (p) { return p.life < p.max && p.y < innerHeight + 40; });
+    parts.forEach(function (p) {
+      p.life++; p.vx *= .99; p.vy += p.g; p.x += p.vx; p.y += p.vy; p.r += p.vr;
+      cx.save(); cx.globalAlpha = Math.max(0, 1 - p.life / p.max); cx.translate(p.x, p.y); cx.rotate(p.r); cx.fillStyle = p.c;
+      cx.lineWidth = 2; cx.strokeStyle = "#0d0d14"; cx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); if (p.o) cx.strokeRect(-p.w / 2, -p.h / 2, p.w, p.h); cx.restore();
+    });
+    raf = parts.length ? requestAnimationFrame(loop) : null;
+    if (!raf) cx.clearRect(0, 0, innerWidth, innerHeight);
+  }
+
+  /* ---------- boot: returning visitor with a saved result goes straight to it ---------- */
+  var saved = null;
+  try { saved = JSON.parse(sGet("answers") || "null"); } catch (e) {}
+  if (saved && saved.pref && saved.amount && saved.prio) {
+    state.answers = saved; computeResult(); showResult(false);
+  } else {
+    track("page_view", { first_visit: new Date(first).toISOString() });
+  }
+  window.__quiz = { CONFIG: CONFIG, state: state, score: score };   // QA/debug only
+})();
+</script>
+</body>
+</html>

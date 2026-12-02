@@ -1,0 +1,84 @@
+  /* ---------- brands ----------
+     headline: plain-words offer. byPref overrides headline for a preference.
+     minDeposit / wager / expiry: the 3 plain bullets.
+     safetyNet: string or null (shows green badge).
+     code: promo code to show + copy (null = hide).
+     todo: list of fields that are PLACEHOLDERS (get a red chip while showTodoMarks).
+     ctaUrl: tracker link (source: Google Sheet 'COM Tracker naming', row in `src`).               */
+  brands: {
+    taboobet: {
+      name: "Taboobet", initial: "T", color: "linear-gradient(145deg,#ff6a3d,#c2185b)",
+      tag: "Sveikinimo bonusas naujiems žaidėjams",
+      headline: "Sveikinimo bonusas iki 500 €",            // TODO amount
+      byPref: {
+        live: "Sveikinimo bonusas iki 500 € live stalams",   // TODO amount + confirm bonus usable on live games
+        slots: "Sveikinimo bonusas iki 500 € slotams"        // TODO amount
+      },
+      minDeposit: "nuo 10 €",                              // TODO
+      wager: "bonusą reikia apžaisti 35 kartus, kol galėsi išsiimti laimėjimus",   // TODO
+      expiry: "7 dienas po aktyvavimo",                    // TODO
+      safetyNet: null,
+      code: null,                                          // tracker already carries loyaltyCode=GMBIGBONUS
+      todo: ["headline", "minDeposit", "wager", "expiry", "live-eligibility"],
+      ctaUrl: "https://taboo777.com/txixtjpmy?loyaltyCode=GMBIGBONUS",   // src: sheet row 198 (LUCKY GURU leads / LUCKY_LP_email)
+      src: "sheet r198"
+    },
+    pike: {
+      name: "Pike Casino", initial: "P", color: "linear-gradient(145deg,#2fd6ff,#3b5bff)",
+      tag: "Su apsauga nuo pralaimėjimų",
+      headline: "20% atgal nuo pralaimėjimų",
+      byPref: { cashback: "20% atgal nuo pralaimėjimų" },
+      minDeposit: "nuo 20 €",                              // TODO
+      wager: "grąžinamai sumai taikoma 1× statymo sąlyga",  // TODO
+      expiry: "7 dienas",                                  // TODO (cashback period / validity)
+      safetyNet: "20% atgal nuo pralaimėjimų",             // given by Kasparis
+      code: null,
+      todo: ["minDeposit", "wager", "expiry", "cashback-period-cap"],
+      mascot: "cat",                                       // cashback / safety-net mascot
+      ctaUrl: "https://pikecasinos.com/afbct7kbcj",         // src: sheet row 201 (LUCKY GURU leads / LUCKY_LP_email)
+      src: "sheet r201"
+    },
+    spinhub: {
+      name: "Spinhub", initial: "S", color: "linear-gradient(145deg,#a24bff,#5b2bd8)",
+      tag: "Daug sukimų pradžiai",
+      headline: "Iki 4000 € + 150 nemokamų sukimų",         // from wheel brief (code GIFTS); re-confirm
+      byPref: { freespins: "150 nemokamų sukimų + iki 4000 € bonusas", slots: "Iki 4000 € + 150 nemokamų sukimų" },
+      minDeposit: "nuo 20 €",                              // TODO
+      wager: "bonusą reikia apžaisti 40 kartus",            // TODO
+      expiry: "7 dienas po aktyvavimo",                    // TODO
+      safetyNet: null,
+      code: "GIFTS",                                       // from wheel brief (LT promo code)
+      todo: ["minDeposit", "wager", "expiry", "confirm-offer-for-this-tracker"],
+      ctaUrl: "https://on.spinhub100.com/promoRedirect?key=ej0xMzUyNTU2NCZsPTEzNTI1MDA3JnA9NjU1NA%3D%3D",   // src: sheet row 206 (LUCKY_LT_email)
+      src: "sheet r206; offer+code: wheel brief"
+    },
+    sweetsino: {
+      name: "Sweetsino", initial: "S", color: "linear-gradient(145deg,#ff7ab8,#ff3d81)",
+      tag: "Slotų gerbėjams",
+      headline: "Iki 300 € + 100 nemokamų sukimų",          // from wheel brief (code SWEET); re-confirm
+      byPref: {},
+      minDeposit: "nuo 10 €",                              // TODO
+      wager: "bonusą reikia apžaisti 35 kartus",            // TODO
+      expiry: "7 dienas po aktyvavimo",                    // TODO
+      safetyNet: null,
+      code: "SWEET",                                       // from wheel brief
+      todo: ["minDeposit", "wager", "expiry", "confirm-offer-for-this-tracker"],
+      ctaUrl: "https://record.wolfyaffiliates.com/_Sgq1QREFX3D0IgYKf5j8xmNd7ZgqdRLk/20/",   // src: sheet row 203 (LUCKY_LT_email)
+      src: "sheet r203; offer+code: wheel brief"
+    },
+    hercules: {
+      name: "Hercules Casino", initial: "H", color: "linear-gradient(145deg,#ffb347,#e0561b)",
+      tag: "Be peržaidimo reikalavimo",
+      headline: "Premija be peržaidimo reikalavimo",        // from wheel brief; exact amount TODO
+      byPref: {},
+      minDeposit: "nuo 20 €",                              // TODO
+      wager: "peržaidimo reikalavimo nėra",                // from wheel brief ("premija be peržaidimo")
+      expiry: "7 dienas po aktyvavimo",                    // TODO
+      safetyNet: null,
+      code: null,
+      todo: ["headline-amount", "minDeposit", "expiry"],
+      ctaUrl: "http://record.wizardaffiliates.com/_BEEtY8TaSwPBkgpoV0de5mNd7ZgqdRLk/30/",   // src: sheet row 199 (LUCKY_LP_email)
+      src: "sheet r199; no-wagering: wheel brief"
+    }
+  },
+
