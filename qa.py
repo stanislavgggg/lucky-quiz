@@ -16,8 +16,8 @@ def flow(p,name,rights,amount,prio,shots=True,vp=(390,844),reduced="no-preferenc
     S=lambda s: pg.screenshot(path=OUT+f"{name}-{s}.png") if shots else None
     S("01-hero")
     pg.click("#startBtn",force=True)
-    pg.wait_for_selector('.chip[data-v="go"]',timeout=20000); pg.wait_for_timeout(500); S("02-chat-intro")
-    pg.click('.chip[data-v="go"]',force=True)
+    pg.wait_for_selector('#goCta, [data-v="go"]',timeout=20000); pg.wait_for_timeout(500); S("02-chat-intro")
+    pg.click('#goCta, [data-v="go"]',force=True)
     pg.wait_for_selector('#deck .card',timeout=20000); pg.wait_for_timeout(900); S("03-swipe")
     order=["slots","live","freespins","cashback"]
     for i,v in enumerate(order):

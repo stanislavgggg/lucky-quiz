@@ -11,9 +11,9 @@ node server.js          # PORT=3000 by default, serves index.html on any path, G
 ## Flow
 1. **Hero** – chrome headline "Rask savo bonusą per 15 sekundžių", ribbon "Tik mūsų bendruomenei", mascot **Lucky** (inline SVG), CTA "Pradėti pokalbį".
 2. **Chat** with Lucky – bubbles, typing dots, tappable chips, progress bar.
-   - Step 1 **Tinder-style swipe cards** (slots / live casino / free spins / cashback): swipe right = like, left = nope. Touch + mouse drag, ✖️ / 💚 buttons and ←/→ keys as fallback. Every *liked* card adds its scoring points; the first liked card is the "primary" preference (used for the headline wording and `quiz_pref`). Nothing liked -> falls back to slots.
+   - Step 1 **Tinder-style swipe cards** (slots / live casino / free spins / cashback): swipe right = like, left = nope. Touch + mouse drag, ✖️ / 💚 buttons and ←/→ keys as fallback. Liked cards + the later "priority" chip pick the offer dimension used by the matcher (see **Matching** below). The first liked card is the "primary" preference (headline wording and `quiz_pref`). Nothing liked -> falls back to slots.
    - Step 2 amount chips (10 / 20 / 50 €+). Step 3 priority chips (biggest bonus / spins without hassle / safety net / fast withdrawals).
-3. **Matching** animation -> **"Tai match!" + NN% atitikimas** (89–98%, computed from the scoring, see below).
+3. **Matching** animation -> **"Tai match!" + NN% atitikimas** (89–98%, relative fit among the five brands for these answers — a fun number, not a statistic).
 4. **Blurred reveal** "Pažiūrėk, kas tau tinka" – the offer card is blurred and inert until tapped; tap -> unblur, "BUM!" burst + confetti.
 5. **Result card** – one brand, headline offer in plain words, 3 plain bullets (min deposit / wagering / expiry), safety-net badge (if the brand has one), promo code with copy button (if any), honest countdown, CTA "Pasiimti bonusą", link "Kitas variantas →" (runner-up) and "Pradėti iš naujo".
 
@@ -40,10 +40,10 @@ Check the avatar crop on the real art and tweak `--face "l,t,r,b"` (fractions). 
 | Key | What |
 |---|---|
 | `t` | **All Lithuanian copy** (hero, chat lines, match, reveal, labels, legal text + links). Proofread / translate here only. |
-| `questions` | Swipe cards (`pref`), amount chips, priority chips (icon, title, desc). Keys `v` must match `scoring`. |
-| `brands` | Per brand: `name, initial, color` (logo badge), `tag`, `headline`, `byPref` (headline per preference), `minDeposit`, `wager`, `expiry`, `safetyNet`, `code`, `todo` (placeholder fields), `ctaUrl`, `src`. |
-| `brandOrder`, `scoring` | Answer -> brand points. Winner = highest total (ties: `brandOrder`), runner-up = 2nd. |
-| `matchPct` | `{min:89, max:98}`. Shown % = `min + (max-min) * winnerScore / maxPossibleScore`. It is a **fun fit number derived from the answers, not a real statistic** (the footer says so). |
+| `questions` | Swipe cards (`pref`), amount chips, priority chips (icon, title, desc). Keys `v` drive the matcher (`slots`, `live`, `freespins`, `cashback` / `bigbonus`, `spins`, `safety`, `fast` / amounts `10`,`20`,`50`). |
+| `brands` | Per brand: display fields (`name, initial, color, tag, headline, byPref, minDeposit, wager, expiry, safetyNet, code, todo, ctaUrl, src`) plus **`attrs`** used only by the matcher (see below). |
+| `brandOrder` | Tie-breaker only when two brands have the same score. First in this list wins the tie. |
+| `matchPct` | `{min:89, max:98}`. Shown % is scaled from the brand's score vs the min/max scores of all brands for these answers. **Fun fit number, not a real statistic** (the footer says so). |
 | `passParams`, `passKeys`, `prefParam` | URL param passthrough to `ctaUrl` (see below). |
 | `offerWindowHours` | Countdown length (24). Starts at the **first visit** (stored in localStorage `lgq_v2_first`), never resets. After it ends the timer is replaced by an honest "window ended" line. |
 | `showTodoMarks` | `true` = every placeholder renders a red **TODO** chip. **Set to `false` only after all TODOs are replaced.** |
@@ -54,6 +54,47 @@ Check the avatar crop on the real art and tweak `--face "l,t,r,b"` (fractions). 
 `page_view`, `quiz_start`, `swipe` (card, liked), `answer` (pref/amount/prio), `match_view` (brand, pct), `result_view` (brand, runner_up, pct, locked), `reveal`, `alt_view`, `code_copy`, `cta_click` (brand, pref, amount, prio, url, seconds_left), `quiz_restart`.
 
 ### URL params
+## Matching (how a brand is chosen)
+
+The winner is **not** picked from a hand-tuned answer-to-points matrix. Each brand has numeric **offer attributes** in `CONFIG.brands[id].attrs`. `score()` ranks brands from the user's answers and those attributes. **"Kitas variantas"** is the next-best brand by the same score (then by `brandOrder`).
+
+### Offer attributes (`attrs`)
+
+| Field | Meaning | Known values now |
+|---|---|---|
+| `bonusAmountMax` | Welcome bonus cap in EUR | Spinhub **4000**, Sweetsino **300**, Taboobet **500** (TODO confirm), Pike / Hercules **0** (TODO) |
+| `freeSpins` | Free-spin count | Spinhub **150**, Sweetsino **100**, others **0** (TODO) |
+| `cashbackPercent` | Cashback % | Pike **20** (from Kasparis), others **0** (TODO) |
+| `liveCasino` | Offer is usable / strong on live tables | Taboobet **true** (TODO confirm), others **false** (TODO) |
+| `minDeposit` | Numeric minimum deposit in EUR (the display string `minDeposit` may still say TODO) | Sweetsino / Taboobet **10** (TODO), Pike / Spinhub / Hercules **20** (TODO) |
+| `noWager` | Bonus has no wagering | Hercules **true** (from the wheel brief), others **false** |
+| `fastPayout` | Fast-withdrawal claim | all **false** (TODO) |
+
+Promo codes (display only, not scored): Spinhub `GIFTS`, Sweetsino `SWEET`. Any field still unverified is also listed in that brand's `todo` array (red chip while `showTodoMarks` is on).
+
+### Scoring rules
+
+1. **Deposit filter (hard).** If the user picked a start amount (10 / 20 / 50 EUR) and **at least one** brand has `attrs.minDeposit <=` that amount, only those brands can win. Brands that require a higher minimum drop to the back of the list (they can still appear as "Kitas variantas" if nothing else is left). If **no** brand fits, the filter is skipped so someone always gets a result.
+2. **Liked cards + priority chip pick the dimension:**
+   - Free spins liked **or** priority "spins" -> brand with the **most `freeSpins`**.
+   - Priority "big bonus" **or** slots liked -> brand with the **highest `bonusAmountMax`**. (Slots without a free-spins like also get a small FS tie-break.)
+   - Cashback liked **or** priority "safety" -> brand with the **highest `cashbackPercent`** (Pike at 20%).
+   - Live casino liked -> brands with `liveCasino: true` get a large boost, then the best live bonus amount. Today that is Taboobet.
+   - Priority "fast" -> `noWager` (Hercules) then `fastPayout`.
+3. Several likes / a prio that reinforces a like **stack** (e.g. free spins + "spins" still ranks by FS count).
+4. **Ties** go to the earlier entry in `brandOrder` (`taboobet`, `pike`, `spinhub`, `sweetsino`, `hercules`).
+5. The match % is rescaled to 89-98 from the scores of all five brands for this answer set.
+
+Worked examples with the current (partly-TODO) attributes:
+
+- Liked **free spins**, start **20 EUR**, prio **spins** -> **Spinhub** (150 FS) over Sweetsino (100 FS). Runner-up: Sweetsino.
+- Same likes but start **10 EUR** -> Spinhub (`minDeposit` 20) is filtered out -> **Sweetsino** (100 FS, min 10).
+- Liked **cashback**, prio **safety** -> **Pike** (20% cashback).
+- Liked **live**, prio **big bonus** -> **Taboobet** (only `liveCasino` flag), even though Spinhub has the bigger euro bonus.
+- Liked **slots**, start **20 EUR**, prio **big bonus** -> **Spinhub** (4000 EUR). Runner-up: Taboobet (500 EUR, ahead of Sweetsino 300).
+
+Tune later by editing `attrs` (and confirming TODOs with Kasparis) — you should not need to touch `score()` for a new known amount.
+
 With `passParams: true`, params matching `passKeys` (`utm_*`, `gclid`, `fbclid`, `ttclid`, `msclkid`, `clickid`, `cid`, `sub_id`, `subid`, `sub*`, `aff_sub*`, `s1..s9`, `eid`, `email_id`, `emid`, `uid`) are appended to the brand `ctaUrl`, plus `quiz_pref=<slots|live|freespins|cashback>` (rename/disable via `prefParam`). Everything else (incl. raw `email`) is NOT forwarded. Check with each affiliate network that an extra `quiz_pref` param doesn't break its tracker; set `prefParam: ""` if it does.
 
 ## Where the real data came from
@@ -78,7 +119,7 @@ Everything marked `TODO` in `brands` (red chip while `showTodoMarks: true`). Num
 - **Spinhub**: min deposit, wagering ("40×"), expiry; confirm the 4000 € + 150 FS / `GIFTS` offer applies to tracker r206 (the wheel used the Casinoguru tracker `…NjU5Mw`).
 - **Sweetsino**: min deposit, wagering ("35×"), expiry; confirm 300 € + 100 FS / `SWEET` for tracker r203 (wheel used `…/18/`).
 - **Hercules Casino**: bonus amount (headline only says "premija be peržaidimo"), min deposit, expiry; confirm the no-wagering offer for tracker r199 (wheel used `…/29/`).
-- **Scoring weights** and brand→preference mapping (which brand really has the best live-casino / free-spin offer) – editorial guesses.
+- **Offer `attrs` marked TODO** (Taboobet bonus/live, most `minDeposit`s, Pike/Hercules bonus & FS, `fastPayout`, Hercules bonus amount). Confirm with Kasparis, then update `attrs` — the matcher will pick up the new numbers automatically.
 - **Legal footer**: real URLs for "Atsakingas žaidimas", "Privatumo politika", "Taisyklės"; the official helpline text in `legal3`.
 - **Offer window**: is a 24 h window real on the operator side? The countdown is only the landing's own window; the CTA keeps working after it ends.
 - Compliance: check LT rules for bonus advertising wording and the affiliate disclosure before launch.

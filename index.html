@@ -138,21 +138,38 @@ main{flex:1;display:flex;flex-direction:column;position:relative}
 .typing i{width:9px;height:9px;border-radius:50%;background:var(--ink);animation:dot 1s infinite ease-in-out}
 .typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
 @keyframes dot{0%,60%,100%{transform:translateY(0);opacity:.4}30%{transform:translateY(-7px);opacity:1}}
-.tray{margin-top:6px;animation:bpop .4s cubic-bezier(.2,1.6,.4,1) both}
-.chips{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end}
-.chip{min-height:54px;padding:10px 18px;border:3px solid var(--ink);border-radius:18px;background:var(--pink);color:#fff;text-shadow:2px 2px 0 var(--ink);
-  font-family:var(--ff-h);font-weight:900;font-size:clamp(13px,3.9vw,15px);text-transform:uppercase;box-shadow:4px 4px 0 var(--ink);transition:transform .08s,box-shadow .08s;display:inline-flex;align-items:center;gap:9px}
-.chip:nth-child(2n){background:var(--blue);transform:rotate(.8deg)}
+.tray{margin-top:6px;animation:bpop .4s cubic-bezier(.2,1.6,.4,1) both;width:100%}
+.reply-wrap{width:100%;display:flex;flex-direction:column;align-items:stretch}
+.tap-hint{margin:2px 0 10px;text-align:center;font-family:var(--ff-h);font-weight:900;font-size:clamp(14px,4.2vw,17px);letter-spacing:.02em;color:#fff;text-shadow:2px 2px 0 var(--ink);animation:hintbob 1.1s ease-in-out infinite}
+.swipe-hint{margin:8px 0 0}
+@keyframes hintbob{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
+.go-cta{width:100%;display:flex;flex-direction:column;align-items:stretch}
+.go-cta .btn{width:100%}
+.btn.pulse-glow{box-shadow:6px 6px 0 var(--ink),0 0 0 4px rgba(200,255,26,.5),0 0 28px rgba(200,255,26,.65);animation:wob 2.4s ease-in-out infinite,glowpulse 1.35s ease-in-out infinite}
+@keyframes glowpulse{
+  0%,100%{box-shadow:6px 6px 0 var(--ink),0 0 0 3px rgba(200,255,26,.4),0 0 16px rgba(200,255,26,.5)}
+  50%{box-shadow:6px 6px 0 var(--ink),0 0 0 8px rgba(200,255,26,.55),0 0 36px rgba(255,46,147,.55)}
+}
+/* Reply chips are full-width-row buttons, not outgoing chat bubbles */
+.chips{display:flex;flex-wrap:wrap;gap:10px;justify-content:stretch;width:100%}
+.chip{flex:1 1 calc(50% - 10px);min-height:56px;padding:12px 16px;border:4px solid var(--ink);border-radius:18px;background:var(--pink);color:#fff;text-shadow:2px 2px 0 var(--ink);
+  font-family:var(--ff-h);font-weight:900;font-size:clamp(13px,3.9vw,15px);text-transform:uppercase;box-shadow:4px 4px 0 var(--ink);transition:transform .12s,box-shadow .12s,filter .12s;display:inline-flex;align-items:center;justify-content:center;gap:9px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.chip:nth-child(2n){background:var(--blue)}
 .chip:nth-child(3n){background:var(--violet)}
-.chip:nth-child(2n+1){transform:rotate(-.8deg)}
-.chip:active{transform:translate(4px,4px);box-shadow:0 0 0 var(--ink)}
+.chip:active,.chip.picked{transform:translate(4px,4px);box-shadow:0 0 0 var(--ink)}
 .chip .ci{font-size:22px;text-shadow:none}
-.chips.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.chips.grid .chip{flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:6px;text-align:left;min-height:88px;line-height:1.12;font-size:clamp(11.5px,3.4vw,13.5px);padding:10px 12px;min-width:0}
+@media (hover:hover) and (pointer:fine){
+  .chip:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--ink);filter:brightness(1.08)}
+  .chip:hover:active{transform:translate(4px,4px);box-shadow:0 0 0 var(--ink);filter:none}
+  .btn:hover{transform:translate(-2px,-2px);box-shadow:8px 8px 0 var(--ink)}
+  .btn:hover:active,.btn.pulse-glow:hover:active{transform:translate(4px,4px);box-shadow:0 0 0 var(--ink)}
+  .btn.pulse-glow:hover{transform:translate(-2px,-2px)}
+}
+.chips.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.chips.grid .chip{flex:none;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:6px;text-align:left;min-height:88px;line-height:1.12;font-size:clamp(11.5px,3.4vw,13.5px);padding:12px 14px;min-width:0}
 .chips.grid .chip .ci{font-size:26px;line-height:1}
-.chips.grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 .chips.three{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.chips.three .chip{flex-direction:column;justify-content:center;gap:2px;min-height:78px;font-size:clamp(18px,5.6vw,24px);white-space:nowrap;padding:10px 6px}
+.chips.three .chip{flex:none;flex-direction:column;justify-content:center;gap:2px;min-height:78px;font-size:clamp(18px,5.6vw,24px);white-space:nowrap;padding:10px 6px}
 .chip.picked{background:var(--lime)!important;color:var(--ink);text-shadow:none}
 
 /* ---------- swipe deck ---------- */
@@ -277,6 +294,7 @@ main{flex:1;display:flex;flex-direction:column;position:relative}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:.001ms!important}
   .btn::after{display:none}
+  .btn.pulse-glow{box-shadow:6px 6px 0 var(--ink),0 0 0 4px rgba(200,255,26,.55)}
 }
 </style>
 </head>
@@ -449,6 +467,9 @@ var CONFIG = {
       hi: "Ei! 👋 Aš Lucky – mūsų bendruomenės bonusų medžiotoja.",
       intro: "Per 15 sekundžių surasiu pasiūlymą, kuris tinka tau. Jokių anketų – tik 3 žingsniai.",
       go: "Pirmyn! 🔥",
+      tapHint: "Spausk čia 👇",
+      pickHint: "Pasirink atsakymą 👇",
+      swipeHint: "Brauk kortelę arba spausk mygtuką 👇",
       swipeIntro: "1/3 · Pradedam nuo žaidimų. Braukiam kaip pažinčių programėlėje: į dešinę – patinka 💚, į kairę – nepatinka ✖️",
       swipeLikeBtn: "Patinka", swipeNopeBtn: "Ne", likeStamp: "Patinka!", nopeStamp: "Ne",
       swipeLeft: "Kairėn – ne", swipeRight: "Dešinėn – patinka",
@@ -528,6 +549,8 @@ var CONFIG = {
      safetyNet: string or null (shows green badge).
      code: promo code to show + copy (null = hide).
      todo: list of fields that are PLACEHOLDERS (get a red chip while showTodoMarks).
+     attrs: numeric offer attributes for automatic matching (bonusAmountMax €, freeSpins, cashbackPercent,
+            liveCasino, minDeposit €, noWager, fastPayout). See score() and README.
      ctaUrl: tracker link (source: Google Sheet 'COM Tracker naming', row in `src`).               */
   brands: {
     taboobet: {
@@ -543,7 +566,16 @@ var CONFIG = {
       expiry: "7 dienas po aktyvavimo",                    // TODO
       safetyNet: null,
       code: null,                                          // tracker already carries loyaltyCode=GMBIGBONUS
-      todo: ["headline", "minDeposit", "wager", "expiry", "live-eligibility"],
+      todo: ["headline", "minDeposit", "wager", "expiry", "live-eligibility", "attrs.bonusAmountMax", "attrs.freeSpins", "attrs.liveCasino", "attrs.minDeposit"],
+      attrs: {  // numeric offer attributes used by the matcher (see score() / README)
+        bonusAmountMax: 500,   // TODO confirm amount
+        freeSpins: 0,          // TODO unknown
+        cashbackPercent: 0,
+        liveCasino: true,      // TODO confirm bonus is usable on live tables
+        minDeposit: 10,        // TODO
+        noWager: false,
+        fastPayout: false
+      },
       ctaUrl: "https://taboo777.com/txixtjpmy?loyaltyCode=GMBIGBONUS",   // src: sheet row 198 (LUCKY GURU leads / LUCKY_LP_email)
       src: "sheet r198"
     },
@@ -557,7 +589,16 @@ var CONFIG = {
       expiry: "7 dienas",                                  // TODO (cashback period / validity)
       safetyNet: "20% atgal nuo pralaimėjimų",             // given by Kasparis
       code: null,
-      todo: ["minDeposit", "wager", "expiry", "cashback-period-cap"],
+      todo: ["minDeposit", "wager", "expiry", "cashback-period-cap", "attrs.minDeposit", "attrs.bonusAmountMax", "attrs.freeSpins", "attrs.liveCasino"],
+      attrs: {
+        bonusAmountMax: 0,     // TODO unknown welcome bonus besides cashback
+        freeSpins: 0,          // TODO
+        cashbackPercent: 20,   // given by Kasparis
+        liveCasino: false,     // TODO
+        minDeposit: 20,        // TODO
+        noWager: false,
+        fastPayout: false
+      },
       mascot: "cat",                                       // cashback / safety-net mascot
       ctaUrl: "https://pikecasinos.com/afbct7kbcj",         // src: sheet row 201 (LUCKY GURU leads / LUCKY_LP_email)
       src: "sheet r201"
@@ -572,7 +613,16 @@ var CONFIG = {
       expiry: "7 dienas po aktyvavimo",                    // TODO
       safetyNet: null,
       code: "GIFTS",                                       // from wheel brief (LT promo code)
-      todo: ["minDeposit", "wager", "expiry", "confirm-offer-for-this-tracker"],
+      todo: ["minDeposit", "wager", "expiry", "confirm-offer-for-this-tracker", "attrs.minDeposit", "attrs.liveCasino"],
+      attrs: {
+        bonusAmountMax: 4000,  // from wheel brief; re-confirm for this tracker
+        freeSpins: 150,        // from wheel brief; re-confirm
+        cashbackPercent: 0,
+        liveCasino: false,     // TODO
+        minDeposit: 20,        // TODO
+        noWager: false,
+        fastPayout: false
+      },
       ctaUrl: "https://on.spinhub100.com/promoRedirect?key=ej0xMzUyNTU2NCZsPTEzNTI1MDA3JnA9NjU1NA%3D%3D",   // src: sheet row 206 (LUCKY_LT_email)
       src: "sheet r206; offer+code: wheel brief"
     },
@@ -586,7 +636,16 @@ var CONFIG = {
       expiry: "7 dienas po aktyvavimo",                    // TODO
       safetyNet: null,
       code: "SWEET",                                       // from wheel brief
-      todo: ["minDeposit", "wager", "expiry", "confirm-offer-for-this-tracker"],
+      todo: ["minDeposit", "wager", "expiry", "confirm-offer-for-this-tracker", "attrs.minDeposit", "attrs.liveCasino"],
+      attrs: {
+        bonusAmountMax: 300,   // from wheel brief; re-confirm for this tracker
+        freeSpins: 100,        // from wheel brief; re-confirm
+        cashbackPercent: 0,
+        liveCasino: false,     // TODO
+        minDeposit: 10,        // TODO
+        noWager: false,
+        fastPayout: false
+      },
       ctaUrl: "https://record.wolfyaffiliates.com/_Sgq1QREFX3D0IgYKf5j8xmNd7ZgqdRLk/20/",   // src: sheet row 203 (LUCKY_LT_email)
       src: "sheet r203; offer+code: wheel brief"
     },
@@ -600,36 +659,26 @@ var CONFIG = {
       expiry: "7 dienas po aktyvavimo",                    // TODO
       safetyNet: null,
       code: null,
-      todo: ["headline-amount", "minDeposit", "expiry"],
+      todo: ["headline-amount", "minDeposit", "expiry", "attrs.bonusAmountMax", "attrs.minDeposit", "attrs.fastPayout", "attrs.liveCasino"],
+      attrs: {
+        bonusAmountMax: 0,     // TODO exact bonus amount unknown ("premija be peržaidimo")
+        freeSpins: 0,
+        cashbackPercent: 0,
+        liveCasino: false,     // TODO
+        minDeposit: 20,        // TODO
+        noWager: true,         // from wheel brief
+        fastPayout: false      // TODO
+      },
       ctaUrl: "http://record.wizardaffiliates.com/_BEEtY8TaSwPBkgpoV0de5mNd7ZgqdRLk/30/",   // src: sheet row 199 (LUCKY_LP_email)
       src: "sheet r199; no-wagering: wheel brief"
     }
   },
 
-  /* ---------- scoring ----------
-     Each answer adds points to brands; highest total wins, 2nd = "kitas variantas".
-     pref: every LIKED swipe card adds its points. Ties: first in brandOrder.
-     All weights are editorial guesses (TODO tune with real FTD data). */
+  /* ---------- matching ----------
+     Brand order is the tie-breaker only. Scores are computed in score() from each brand's
+     `attrs` and the user's answers (likes, amount, prio) — not from a hand-tuned matrix.
+     Winner = highest score; "Kitas variantas" = second. See README. */
   brandOrder: ["taboobet", "pike", "spinhub", "sweetsino", "hercules"],
-  scoring: {
-    pref: {
-      slots:     { spinhub: 3, sweetsino: 2, taboobet: 1 },
-      live:      { taboobet: 3, pike: 1 },
-      freespins: { spinhub: 3, sweetsino: 3, hercules: 1 },
-      cashback:  { pike: 4 }
-    },
-    amount: {
-      "10": { sweetsino: 1, taboobet: 1, hercules: 1 },
-      "20": { spinhub: 1, pike: 1 },
-      "50": { taboobet: 2, spinhub: 1 }
-    },
-    prio: {
-      bigbonus: { taboobet: 3, spinhub: 2 },
-      spins:    { sweetsino: 2, spinhub: 2, hercules: 1 },
-      safety:   { pike: 4 },
-      fast:     { hercules: 3, pike: 1 }
-    }
-  },
 
   /* ---------- tracking: window.dataLayer + console, no external scripts ---------- */
   track: function (event, data) {
@@ -693,31 +742,59 @@ var CONFIG = {
   $("lgl1").textContent = T.legal1; $("lgl2").textContent = T.legal2; $("lgl3").textContent = T.legal3;
   $("lgLinks").innerHTML = T.legalLinks.map(function (l) { return '<a href="' + esc(l.href) + '" target="_blank" rel="noopener">' + esc(l.label) + "</a>"; }).join("");
 
-  /* ---------- scoring ---------- */
+  /* Attribute-based matcher. See README "Matching".
+     likes (swipe) pick the offer dimension; prio reinforces it; minDeposit is a hard
+     filter when at least one brand fits the chosen start amount. Ties: brandOrder. */
   function score(a) {
+    var likes = (a.likes && a.likes.length) ? a.likes.slice() : (a.pref ? [a.pref] : []);
+    var prio = a.prio || "";
+    var amount = parseInt(a.amount, 10) || 0;
+    var wantFS = likes.indexOf("freespins") !== -1 || prio === "spins";
+    var wantBonus = prio === "bigbonus";
+    var wantSlots = likes.indexOf("slots") !== -1;
+    var wantCash = likes.indexOf("cashback") !== -1 || prio === "safety";
+    var wantLive = likes.indexOf("live") !== -1;
+    var wantFast = prio === "fast";
     var tot = {};
-    CONFIG.brandOrder.forEach(function (b) { tot[b] = 0; });
-    function add(map) { for (var b in map) if (tot[b] !== undefined) tot[b] += map[b]; }
-    (a.likes && a.likes.length ? a.likes : (a.pref ? [a.pref] : [])).forEach(function (p) { add(CONFIG.scoring.pref[p] || {}); });
-    if (a.amount) add(CONFIG.scoring.amount[a.amount] || {});
-    if (a.prio) add(CONFIG.scoring.prio[a.prio] || {});
-    var ranked = CONFIG.brandOrder.slice().sort(function (x, y) { return tot[y] - tot[x] || CONFIG.brandOrder.indexOf(x) - CONFIG.brandOrder.indexOf(y); });
-    return { totals: tot, ranked: ranked };
+    CONFIG.brandOrder.forEach(function (key) {
+      var at = (CONFIG.brands[key] && CONFIG.brands[key].attrs) || {};
+      var s = 0;
+      if (wantFS) s += (at.freeSpins || 0) * 10;             // most free spins
+      if (wantBonus || wantSlots) s += (at.bonusAmountMax || 0) / 10; // highest bonus €
+      if (wantCash) s += (at.cashbackPercent || 0) * 50;     // highest cashback %
+      if (wantLive && at.liveCasino) s += 1000 + (at.bonusAmountMax || 0) / 20;
+      if (wantFast) { if (at.noWager) s += 200; if (at.fastPayout) s += 120; }
+      tot[key] = s;
+    });
+    var ranked = CONFIG.brandOrder.slice().sort(function (x, y) {
+      return tot[y] - tot[x] || CONFIG.brandOrder.indexOf(x) - CONFIG.brandOrder.indexOf(y);
+    });
+    var fitting = ranked.filter(function (key) {
+      var minD = ((CONFIG.brands[key].attrs) || {}).minDeposit || 0;
+      return !amount || !minD || minD <= amount;
+    });
+    // Hard filter: if at least one brand's min deposit fits the chosen amount, pick from those first.
+    var picked = (fitting.length ? fitting : ranked).slice();
+    // Runner-up: next fitting brand, else next overall (so "kitas variantas" is never empty).
+    if (fitting.length && fitting.length < ranked.length) {
+      ranked.forEach(function (k) { if (picked.indexOf(k) === -1) picked.push(k); });
+    }
+    return { totals: tot, ranked: picked, fitting: fitting };
   }
-  var maxRef = (function () {
-    var sum = 0;
-    for (var q in CONFIG.scoring) { var m = 0; for (var a in CONFIG.scoring[q]) for (var b in CONFIG.scoring[q][a]) m = Math.max(m, CONFIG.scoring[q][a][b]); sum += m; }
-    return sum || 1;
-  })();
-  function pctFor(total) {
-    var r = Math.max(0, Math.min(1, total / maxRef)), p = CONFIG.matchPct;
+  function pctFor(total, totals) {
+    var vals = [];
+    for (var k in totals) vals.push(totals[k]);
+    var mx = Math.max.apply(null, vals), mn = Math.min.apply(null, vals);
+    var r = (mx === mn) ? 1 : (total - mn) / (mx - mn);
+    if (r < 0) r = 0; if (r > 1) r = 1;
+    var p = CONFIG.matchPct;
     return p.min + Math.round((p.max - p.min) * r);
   }
   function computeResult() {
     var r = score(state.answers);
-    state.result = { first: r.ranked[0], second: r.ranked[1], totals: r.totals };
-    state.pct = pctFor(r.totals[r.ranked[0]]);
-    state.altPct = pctFor(r.totals[r.ranked[1]]);
+    state.result = { first: r.ranked[0], second: r.ranked[1], totals: r.totals, fitting: r.fitting };
+    state.pct = pctFor(r.totals[r.ranked[0]], r.totals);
+    state.altPct = pctFor(r.totals[r.ranked[1]], r.totals);
   }
 
   /* ---------- chat engine ---------- */
@@ -777,12 +854,28 @@ var CONFIG = {
   function chips(opts, kind, qid) {
     var t = state.token;
     return new Promise(function (resolve, reject) {
+      var wrap = document.createElement("div");
+      wrap.className = "reply-wrap";
+      var isGo = kind === "go";
+      var hint = document.createElement("div");
+      hint.className = "tap-hint";
+      hint.textContent = isGo ? C.tapHint : C.pickHint;
+      wrap.appendChild(hint);
       var box = document.createElement("div");
-      box.className = "chips" + (kind === "three" ? " three" : kind === "grid" ? " grid" : "");
-      box.innerHTML = opts.map(function (o) {
-        return '<button type="button" class="chip" data-v="' + esc(o.v) + '">' + (o.icon ? '<span class="ci">' + o.icon + "</span>" : "") + "<span>" + esc(o.title) + "</span></button>";
-      }).join("");
-      Array.prototype.forEach.call(box.querySelectorAll(".chip"), function (b) {
+      if (isGo) {
+        box.className = "go-cta";
+        box.innerHTML = opts.map(function (o) {
+          return '<button type="button" class="btn wob pulse-glow" id="goCta" data-v="' + esc(o.v) + '"><span>' + esc(o.title) + '</span>' +
+            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>';
+        }).join("");
+      } else {
+        box.className = "chips" + (kind === "three" ? " three" : kind === "grid" ? " grid" : "");
+        box.innerHTML = opts.map(function (o) {
+          return '<button type="button" class="chip" data-v="' + esc(o.v) + '">' + (o.icon ? '<span class="ci">' + o.icon + "</span>" : "") + "<span>" + esc(o.title) + "</span></button>";
+        }).join("");
+      }
+      wrap.appendChild(box);
+      function bind(b) {
         b.addEventListener("click", function () {
           if (box.getAttribute("data-done")) return; box.setAttribute("data-done", "1");
           b.classList.add("picked"); vibrate(12);
@@ -792,8 +885,9 @@ var CONFIG = {
             setTray(null); addMsg("me", (o.icon ? o.icon + " " : "") + esc(o.title)); resolve(o);
           }, reduced ? 30 : 280);
         });
-      });
-      setTray(box);
+      }
+      Array.prototype.forEach.call(box.querySelectorAll("[data-v]"), bind);
+      setTray(wrap);
     });
   }
 
@@ -806,6 +900,7 @@ var CONFIG = {
       var wrap = document.createElement("div"); wrap.className = "deck-wrap";
       wrap.innerHTML = '<div class="deck" id="deck" role="group" aria-label="' + esc(C.swipeIntro) + '"></div>' +
         '<div class="swbtns"><button type="button" class="sb no" id="sbNo" aria-label="' + esc(C.swipeNopeBtn) + '">✖️</button><button type="button" class="sb yes" id="sbYes" aria-label="' + esc(C.swipeLikeBtn) + '">💚</button></div>' +
+        '<div class="tap-hint swipe-hint">' + esc(C.swipeHint) + "</div>" +
         '<div class="sbl">' + esc(C.swipeLeft) + " · " + esc(C.swipeRight) + "</div>";
       setTray(wrap);
       var deckEl = wrap.querySelector("#deck");

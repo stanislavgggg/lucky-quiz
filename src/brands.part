@@ -4,6 +4,8 @@
      safetyNet: string or null (shows green badge).
      code: promo code to show + copy (null = hide).
      todo: list of fields that are PLACEHOLDERS (get a red chip while showTodoMarks).
+     attrs: numeric offer attributes for automatic matching (bonusAmountMax €, freeSpins, cashbackPercent,
+            liveCasino, minDeposit €, noWager, fastPayout). See score() and README.
      ctaUrl: tracker link (source: Google Sheet 'COM Tracker naming', row in `src`).               */
   brands: {
     taboobet: {
@@ -19,7 +21,16 @@
       expiry: "7 dienas po aktyvavimo",                    // TODO
       safetyNet: null,
       code: null,                                          // tracker already carries loyaltyCode=GMBIGBONUS
-      todo: ["headline", "minDeposit", "wager", "expiry", "live-eligibility"],
+      todo: ["headline", "minDeposit", "wager", "expiry", "live-eligibility", "attrs.bonusAmountMax", "attrs.freeSpins", "attrs.liveCasino", "attrs.minDeposit"],
+      attrs: {  // numeric offer attributes used by the matcher (see score() / README)
+        bonusAmountMax: 500,   // TODO confirm amount
+        freeSpins: 0,          // TODO unknown
+        cashbackPercent: 0,
+        liveCasino: true,      // TODO confirm bonus is usable on live tables
+        minDeposit: 10,        // TODO
+        noWager: false,
+        fastPayout: false
+      },
       ctaUrl: "https://taboo777.com/txixtjpmy?loyaltyCode=GMBIGBONUS",   // src: sheet row 198 (LUCKY GURU leads / LUCKY_LP_email)
       src: "sheet r198"
     },
@@ -33,7 +44,16 @@
       expiry: "7 dienas",                                  // TODO (cashback period / validity)
       safetyNet: "20% atgal nuo pralaimėjimų",             // given by Kasparis
       code: null,
-      todo: ["minDeposit", "wager", "expiry", "cashback-period-cap"],
+      todo: ["minDeposit", "wager", "expiry", "cashback-period-cap", "attrs.minDeposit", "attrs.bonusAmountMax", "attrs.freeSpins", "attrs.liveCasino"],
+      attrs: {
+        bonusAmountMax: 0,     // TODO unknown welcome bonus besides cashback
+        freeSpins: 0,          // TODO
+        cashbackPercent: 20,   // given by Kasparis
+        liveCasino: false,     // TODO
+        minDeposit: 20,        // TODO
+        noWager: false,
+        fastPayout: false
+      },
       mascot: "cat",                                       // cashback / safety-net mascot
       ctaUrl: "https://pikecasinos.com/afbct7kbcj",         // src: sheet row 201 (LUCKY GURU leads / LUCKY_LP_email)
       src: "sheet r201"
@@ -48,7 +68,16 @@
       expiry: "7 dienas po aktyvavimo",                    // TODO
       safetyNet: null,
       code: "GIFTS",                                       // from wheel brief (LT promo code)
-      todo: ["minDeposit", "wager", "expiry", "confirm-offer-for-this-tracker"],
+      todo: ["minDeposit", "wager", "expiry", "confirm-offer-for-this-tracker", "attrs.minDeposit", "attrs.liveCasino"],
+      attrs: {
+        bonusAmountMax: 4000,  // from wheel brief; re-confirm for this tracker
+        freeSpins: 150,        // from wheel brief; re-confirm
+        cashbackPercent: 0,
+        liveCasino: false,     // TODO
+        minDeposit: 20,        // TODO
+        noWager: false,
+        fastPayout: false
+      },
       ctaUrl: "https://on.spinhub100.com/promoRedirect?key=ej0xMzUyNTU2NCZsPTEzNTI1MDA3JnA9NjU1NA%3D%3D",   // src: sheet row 206 (LUCKY_LT_email)
       src: "sheet r206; offer+code: wheel brief"
     },
@@ -62,7 +91,16 @@
       expiry: "7 dienas po aktyvavimo",                    // TODO
       safetyNet: null,
       code: "SWEET",                                       // from wheel brief
-      todo: ["minDeposit", "wager", "expiry", "confirm-offer-for-this-tracker"],
+      todo: ["minDeposit", "wager", "expiry", "confirm-offer-for-this-tracker", "attrs.minDeposit", "attrs.liveCasino"],
+      attrs: {
+        bonusAmountMax: 300,   // from wheel brief; re-confirm for this tracker
+        freeSpins: 100,        // from wheel brief; re-confirm
+        cashbackPercent: 0,
+        liveCasino: false,     // TODO
+        minDeposit: 10,        // TODO
+        noWager: false,
+        fastPayout: false
+      },
       ctaUrl: "https://record.wolfyaffiliates.com/_Sgq1QREFX3D0IgYKf5j8xmNd7ZgqdRLk/20/",   // src: sheet row 203 (LUCKY_LT_email)
       src: "sheet r203; offer+code: wheel brief"
     },
@@ -76,7 +114,16 @@
       expiry: "7 dienas po aktyvavimo",                    // TODO
       safetyNet: null,
       code: null,
-      todo: ["headline-amount", "minDeposit", "expiry"],
+      todo: ["headline-amount", "minDeposit", "expiry", "attrs.bonusAmountMax", "attrs.minDeposit", "attrs.fastPayout", "attrs.liveCasino"],
+      attrs: {
+        bonusAmountMax: 0,     // TODO exact bonus amount unknown ("premija be peržaidimo")
+        freeSpins: 0,
+        cashbackPercent: 0,
+        liveCasino: false,     // TODO
+        minDeposit: 20,        // TODO
+        noWager: true,         // from wheel brief
+        fastPayout: false      // TODO
+      },
       ctaUrl: "http://record.wizardaffiliates.com/_BEEtY8TaSwPBkgpoV0de5mNd7ZgqdRLk/30/",   // src: sheet row 199 (LUCKY_LP_email)
       src: "sheet r199; no-wagering: wheel brief"
     }

@@ -1,27 +1,8 @@
-  /* ---------- scoring ----------
-     Each answer adds points to brands; highest total wins, 2nd = "kitas variantas".
-     pref: every LIKED swipe card adds its points. Ties: first in brandOrder.
-     All weights are editorial guesses (TODO tune with real FTD data). */
+  /* ---------- matching ----------
+     Brand order is the tie-breaker only. Scores are computed in score() from each brand's
+     `attrs` and the user's answers (likes, amount, prio) — not from a hand-tuned matrix.
+     Winner = highest score; "Kitas variantas" = second. See README. */
   brandOrder: ["taboobet", "pike", "spinhub", "sweetsino", "hercules"],
-  scoring: {
-    pref: {
-      slots:     { spinhub: 3, sweetsino: 2, taboobet: 1 },
-      live:      { taboobet: 3, pike: 1 },
-      freespins: { spinhub: 3, sweetsino: 3, hercules: 1 },
-      cashback:  { pike: 4 }
-    },
-    amount: {
-      "10": { sweetsino: 1, taboobet: 1, hercules: 1 },
-      "20": { spinhub: 1, pike: 1 },
-      "50": { taboobet: 2, spinhub: 1 }
-    },
-    prio: {
-      bigbonus: { taboobet: 3, spinhub: 2 },
-      spins:    { sweetsino: 2, spinhub: 2, hercules: 1 },
-      safety:   { pike: 4 },
-      fast:     { hercules: 3, pike: 1 }
-    }
-  },
 
   /* ---------- tracking: window.dataLayer + console, no external scripts ---------- */
   track: function (event, data) {

@@ -50,31 +50,59 @@
   $("lgl1").textContent = T.legal1; $("lgl2").textContent = T.legal2; $("lgl3").textContent = T.legal3;
   $("lgLinks").innerHTML = T.legalLinks.map(function (l) { return '<a href="' + esc(l.href) + '" target="_blank" rel="noopener">' + esc(l.label) + "</a>"; }).join("");
 
-  /* ---------- scoring ---------- */
+  /* Attribute-based matcher. See README "Matching".
+     likes (swipe) pick the offer dimension; prio reinforces it; minDeposit is a hard
+     filter when at least one brand fits the chosen start amount. Ties: brandOrder. */
   function score(a) {
+    var likes = (a.likes && a.likes.length) ? a.likes.slice() : (a.pref ? [a.pref] : []);
+    var prio = a.prio || "";
+    var amount = parseInt(a.amount, 10) || 0;
+    var wantFS = likes.indexOf("freespins") !== -1 || prio === "spins";
+    var wantBonus = prio === "bigbonus";
+    var wantSlots = likes.indexOf("slots") !== -1;
+    var wantCash = likes.indexOf("cashback") !== -1 || prio === "safety";
+    var wantLive = likes.indexOf("live") !== -1;
+    var wantFast = prio === "fast";
     var tot = {};
-    CONFIG.brandOrder.forEach(function (b) { tot[b] = 0; });
-    function add(map) { for (var b in map) if (tot[b] !== undefined) tot[b] += map[b]; }
-    (a.likes && a.likes.length ? a.likes : (a.pref ? [a.pref] : [])).forEach(function (p) { add(CONFIG.scoring.pref[p] || {}); });
-    if (a.amount) add(CONFIG.scoring.amount[a.amount] || {});
-    if (a.prio) add(CONFIG.scoring.prio[a.prio] || {});
-    var ranked = CONFIG.brandOrder.slice().sort(function (x, y) { return tot[y] - tot[x] || CONFIG.brandOrder.indexOf(x) - CONFIG.brandOrder.indexOf(y); });
-    return { totals: tot, ranked: ranked };
+    CONFIG.brandOrder.forEach(function (key) {
+      var at = (CONFIG.brands[key] && CONFIG.brands[key].attrs) || {};
+      var s = 0;
+      if (wantFS) s += (at.freeSpins || 0) * 10;             // most free spins
+      if (wantBonus || wantSlots) s += (at.bonusAmountMax || 0) / 10; // highest bonus €
+      if (wantCash) s += (at.cashbackPercent || 0) * 50;     // highest cashback %
+      if (wantLive && at.liveCasino) s += 1000 + (at.bonusAmountMax || 0) / 20;
+      if (wantFast) { if (at.noWager) s += 200; if (at.fastPayout) s += 120; }
+      tot[key] = s;
+    });
+    var ranked = CONFIG.brandOrder.slice().sort(function (x, y) {
+      return tot[y] - tot[x] || CONFIG.brandOrder.indexOf(x) - CONFIG.brandOrder.indexOf(y);
+    });
+    var fitting = ranked.filter(function (key) {
+      var minD = ((CONFIG.brands[key].attrs) || {}).minDeposit || 0;
+      return !amount || !minD || minD <= amount;
+    });
+    // Hard filter: if at least one brand's min deposit fits the chosen amount, pick from those first.
+    var picked = (fitting.length ? fitting : ranked).slice();
+    // Runner-up: next fitting brand, else next overall (so "kitas variantas" is never empty).
+    if (fitting.length && fitting.length < ranked.length) {
+      ranked.forEach(function (k) { if (picked.indexOf(k) === -1) picked.push(k); });
+    }
+    return { totals: tot, ranked: picked, fitting: fitting };
   }
-  var maxRef = (function () {
-    var sum = 0;
-    for (var q in CONFIG.scoring) { var m = 0; for (var a in CONFIG.scoring[q]) for (var b in CONFIG.scoring[q][a]) m = Math.max(m, CONFIG.scoring[q][a][b]); sum += m; }
-    return sum || 1;
-  })();
-  function pctFor(total) {
-    var r = Math.max(0, Math.min(1, total / maxRef)), p = CONFIG.matchPct;
+  function pctFor(total, totals) {
+    var vals = [];
+    for (var k in totals) vals.push(totals[k]);
+    var mx = Math.max.apply(null, vals), mn = Math.min.apply(null, vals);
+    var r = (mx === mn) ? 1 : (total - mn) / (mx - mn);
+    if (r < 0) r = 0; if (r > 1) r = 1;
+    var p = CONFIG.matchPct;
     return p.min + Math.round((p.max - p.min) * r);
   }
   function computeResult() {
     var r = score(state.answers);
-    state.result = { first: r.ranked[0], second: r.ranked[1], totals: r.totals };
-    state.pct = pctFor(r.totals[r.ranked[0]]);
-    state.altPct = pctFor(r.totals[r.ranked[1]]);
+    state.result = { first: r.ranked[0], second: r.ranked[1], totals: r.totals, fitting: r.fitting };
+    state.pct = pctFor(r.totals[r.ranked[0]], r.totals);
+    state.altPct = pctFor(r.totals[r.ranked[1]], r.totals);
   }
 
   /* ---------- chat engine ---------- */
@@ -134,12 +162,28 @@
   function chips(opts, kind, qid) {
     var t = state.token;
     return new Promise(function (resolve, reject) {
+      var wrap = document.createElement("div");
+      wrap.className = "reply-wrap";
+      var isGo = kind === "go";
+      var hint = document.createElement("div");
+      hint.className = "tap-hint";
+      hint.textContent = isGo ? C.tapHint : C.pickHint;
+      wrap.appendChild(hint);
       var box = document.createElement("div");
-      box.className = "chips" + (kind === "three" ? " three" : kind === "grid" ? " grid" : "");
-      box.innerHTML = opts.map(function (o) {
-        return '<button type="button" class="chip" data-v="' + esc(o.v) + '">' + (o.icon ? '<span class="ci">' + o.icon + "</span>" : "") + "<span>" + esc(o.title) + "</span></button>";
-      }).join("");
-      Array.prototype.forEach.call(box.querySelectorAll(".chip"), function (b) {
+      if (isGo) {
+        box.className = "go-cta";
+        box.innerHTML = opts.map(function (o) {
+          return '<button type="button" class="btn wob pulse-glow" id="goCta" data-v="' + esc(o.v) + '"><span>' + esc(o.title) + '</span>' +
+            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>';
+        }).join("");
+      } else {
+        box.className = "chips" + (kind === "three" ? " three" : kind === "grid" ? " grid" : "");
+        box.innerHTML = opts.map(function (o) {
+          return '<button type="button" class="chip" data-v="' + esc(o.v) + '">' + (o.icon ? '<span class="ci">' + o.icon + "</span>" : "") + "<span>" + esc(o.title) + "</span></button>";
+        }).join("");
+      }
+      wrap.appendChild(box);
+      function bind(b) {
         b.addEventListener("click", function () {
           if (box.getAttribute("data-done")) return; box.setAttribute("data-done", "1");
           b.classList.add("picked"); vibrate(12);
@@ -149,8 +193,9 @@
             setTray(null); addMsg("me", (o.icon ? o.icon + " " : "") + esc(o.title)); resolve(o);
           }, reduced ? 30 : 280);
         });
-      });
-      setTray(box);
+      }
+      Array.prototype.forEach.call(box.querySelectorAll("[data-v]"), bind);
+      setTray(wrap);
     });
   }
 
@@ -163,6 +208,7 @@
       var wrap = document.createElement("div"); wrap.className = "deck-wrap";
       wrap.innerHTML = '<div class="deck" id="deck" role="group" aria-label="' + esc(C.swipeIntro) + '"></div>' +
         '<div class="swbtns"><button type="button" class="sb no" id="sbNo" aria-label="' + esc(C.swipeNopeBtn) + '">✖️</button><button type="button" class="sb yes" id="sbYes" aria-label="' + esc(C.swipeLikeBtn) + '">💚</button></div>' +
+        '<div class="tap-hint swipe-hint">' + esc(C.swipeHint) + "</div>" +
         '<div class="sbl">' + esc(C.swipeLeft) + " · " + esc(C.swipeRight) + "</div>";
       setTray(wrap);
       var deckEl = wrap.querySelector("#deck");
