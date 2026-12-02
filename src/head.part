@@ -251,7 +251,6 @@ main{flex:1;display:flex;flex-direction:column;position:relative}
 .btag{margin-top:3px;font-size:12.5px;font-weight:800;color:#555}
 .match-chip{white-space:nowrap;margin-left:auto;align-self:flex-start;background:var(--lime);border:3px solid var(--ink);border-radius:12px;padding:4px 8px;font-family:var(--ff-h);font-weight:900;font-size:12px;box-shadow:2px 2px 0 var(--ink);transform:rotate(4deg)}
 .headline{position:relative;margin-top:16px;font-size:clamp(25px,7.6vw,36px);line-height:1.04;text-align:left;filter:drop-shadow(2px 0 0 var(--ink)) drop-shadow(-2px 0 0 var(--ink)) drop-shadow(0 -2px 0 var(--ink)) drop-shadow(0 2px 0 var(--ink)) drop-shadow(0 4px 0 var(--pink))}
-.detail{position:relative;margin-top:10px;font-size:clamp(13px,3.6vw,15px);font-weight:700;line-height:1.4;color:var(--ink)}
 .code.auto button{display:none}
 .cdb.plain .tm{display:none}
 .cdb.plain{gap:0;padding:14px 16px}
@@ -405,7 +404,6 @@ main{flex:1;display:flex;flex-direction:column;position:relative}
           <div class="mpeek" id="rMascot" hidden><span class="mq" id="rMascotQ"></span><div class="wrap"><div class="floaty"><img class="cut" id="rMascotImg" alt="" decoding="async"></div></div></div>
           <div class="bhead"><div class="blogo" id="rLogo"></div><div><div class="bname" id="rName"></div><div class="btag" id="rTag"></div></div><div class="match-chip" id="rPct"></div></div>
           <div class="headline chrome" id="rHead"></div>
-          <p class="detail" id="rDetail" hidden></p>
           <ul class="bullets" id="rBul"></ul>
           <div class="safety" id="rSafe" hidden><div class="si" aria-hidden="true">🛡️</div><div><b id="rSafeL"></b><span id="rSafeV"></span></div></div>
           <div class="code" id="rCode" hidden><div><small id="rCodeL"></small><strong id="rCodeV"></strong></div><button type="button" id="rCopy"></button></div>

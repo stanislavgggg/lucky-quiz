@@ -1,6 +1,6 @@
   /* ---------- brands ----------
      headline: plain-words offer. byPref overrides headline for a preference.
-     detail: extra line under the headline (package breakdown, how to claim).
+     ctaExtra: optional short note appended under the CTA (not between headline and pills).
      minDeposit / wager / expiry: the 3 plain bullets.
      safetyNet: string or null (shows green badge).
      code: promo code to show + copy (null = hide). codeAuto: true = show
@@ -19,7 +19,6 @@
       deadline: null,
       tag: "Sveikinimo bonusas ir cashback",
       headline: "400% + 400 nemokamų sukimų už pirmą įnašą",
-      detail: "Plius iki 20% grąžinimo nuo prarastų įnašų.",
       byPref: {
         cashback: "Iki 20% grąžinimo nuo prarastų įnašų + 400% ir 400 FS už pirmą įnašą",
         freespins: "400 nemokamų sukimų + 400% už pirmą įnašą",
@@ -55,7 +54,7 @@
       headline: "550% iki 3 682 € + 400 nemokamų sukimų",
       // 3rd deposit (100%+100 FS) inferred from the 550% / 400 FS totals: 200+100+X+150=550, 100×4=400.
       // Screenshot files were not available on the box to copy the 3rd line verbatim.
-      detail: "Per 4 įnašus: 1-as – 200% + 100 FS, 2-as – 100% + 100 FS, 3-ias – 100% + 100 FS, 4-as – 150% + 100 FS. Bonusas priskiriamas automatiškai.",
+      ctaExtra: "Bonusas priskiriamas automatiškai.",
       byPref: {
         cashback: "20% atgal nuo pralaimėjimų (10% kasdien + 10% kas savaitę)",
         freespins: "400 nemokamų sukimų + 550% iki 3 682 €",
@@ -89,7 +88,6 @@
       deadline: null,
       tag: "Pradžios paketas",
       headline: "300% iki 1 500 € + 100 nemokamų sukimų",
-      detail: "",
       byPref: {
         freespins: "100 nemokamų sukimų + 300% iki 1 500 €",
         slots: "300% iki 1 500 € + 100 nemokamų sukimų"
@@ -120,7 +118,7 @@
       deadline: null,
       tag: "Be peržaidimo reikalavimo",
       headline: "100% iki 300 € + 100 nemokamų sukimų be peržaidimo",
-      detail: "Kodą SWEET įvesk prieš pirmą įnašą. Yra ir standartinis sveikinimo bonusas iki 500 € – pasirinkti gali tik vieną.",
+      ctaExtra: "Kodą SWEET įvesk prieš pirmą įnašą. Šį paketą ir standartinį bonusą iki 500 € pasirinkti gali tik vieną.",
       byPref: {
         freespins: "100 nemokamų sukimų be peržaidimo + 100% iki 300 €",
         slots: "100% iki 300 € + 100 nemokamų sukimų be peržaidimo",
@@ -152,7 +150,7 @@
       deadline: null,
       tag: "Be peržaidimo reikalavimo",
       headline: "300% iki 1 000 € + 150 nemokamų sukimų be peržaidimo",
-      detail: "Per 3 įnašus: 1-as – 100% iki 300 € + 50 FS, 2-as – 75% iki 400 € + 50 FS, 3-ias – 125% iki 300 € + 50 FS. Sukimai – Book of Zeus. Bonusą pasirink pats prie įnašo („Add bonus“).",
+      ctaExtra: "Sukimai – Book of Zeus. Bonusą pasirink prie įnašo („Add bonus“).",
       byPref: {
         freespins: "150 nemokamų sukimų (Book of Zeus) + 300% iki 1 000 € be peržaidimo",
         slots: "300% iki 1 000 € + 150 FS be peržaidimo",

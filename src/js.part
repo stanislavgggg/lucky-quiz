@@ -367,8 +367,7 @@
     $("rName").textContent = b.name; $("rTag").textContent = b.tag || "";
     $("rPct").textContent = (isAlt ? state.altPct : state.pct) + "% 💘"; $("rPct").title = T.pctLabel;
     $("rHead").innerHTML = esc((b.byPref && b.byPref[pref]) || b.headline) + todoChip(td("headline"));
-    var det = $("rDetail");
-    if (b.detail) { det.hidden = false; det.textContent = b.detail; } else { det.hidden = true; det.textContent = ""; }
+    $("rNote").textContent = T.ctaNote + (b.ctaExtra ? " " + b.ctaExtra : "");
     $("rBul").innerHTML = [["💶", T.lblMin, b.minDeposit, td("minDeposit")], ["🔁", T.lblWager, b.wager, td("wager")], ["⏳", T.lblExpiry, b.expiry, td("expiry")]]
       .map(function (r, i) { return row(i, r[0], r[1], r[2], r[3]); }).join("");
     $("rSafe").hidden = !b.safetyNet;

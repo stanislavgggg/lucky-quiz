@@ -41,7 +41,7 @@ Check the avatar crop on the real art and tweak `--face "l,t,r,b"` (fractions). 
 |---|---|
 | `t` | **All Lithuanian copy** (hero, chat lines, match, reveal, labels, legal text + links). Proofread / translate here only. |
 | `questions` | Swipe cards (`pref`), amount chips, priority chips (icon, title, desc). Keys `v` drive the matcher (`slots`, `live`, `freespins`, `cashback` / `bigbonus`, `spins`, `safety`, `fast` / amounts `10`,`20`,`50`). |
-| `brands` | Per brand: display fields (`name, initial, color, tag, headline, detail, byPref, minDeposit, wager, expiry, safetyNet, code, codeAuto, todo, ctaUrl, src`) plus **`enabled`**, **`deadline`**, and **`attrs`** (see Matching). |
+| `brands` | Per brand: display fields (`name, initial, color, tag, headline, byPref, minDeposit, wager, expiry, safetyNet, code, codeAuto, ctaExtra, todo, ctaUrl, src`) plus **`enabled`**, **`deadline`**, and **`attrs`** (see Matching). |
 | `brandOrder` | Tie-breaker only when two brands have the same score. First in this list wins the tie. |
 | `matchPct` | `{min:89, max:98}`. Shown % is scaled from the brand's score vs the min/max scores of all enabled brands for these answers. **Fun fit number, not a real statistic** (the footer says so). |
 | `passParams`, `passKeys`, `prefParam` | URL param passthrough to `ctaUrl` (see below). |

@@ -251,7 +251,6 @@ main{flex:1;display:flex;flex-direction:column;position:relative}
 .btag{margin-top:3px;font-size:12.5px;font-weight:800;color:#555}
 .match-chip{white-space:nowrap;margin-left:auto;align-self:flex-start;background:var(--lime);border:3px solid var(--ink);border-radius:12px;padding:4px 8px;font-family:var(--ff-h);font-weight:900;font-size:12px;box-shadow:2px 2px 0 var(--ink);transform:rotate(4deg)}
 .headline{position:relative;margin-top:16px;font-size:clamp(25px,7.6vw,36px);line-height:1.04;text-align:left;filter:drop-shadow(2px 0 0 var(--ink)) drop-shadow(-2px 0 0 var(--ink)) drop-shadow(0 -2px 0 var(--ink)) drop-shadow(0 2px 0 var(--ink)) drop-shadow(0 4px 0 var(--pink))}
-.detail{position:relative;margin-top:10px;font-size:clamp(13px,3.6vw,15px);font-weight:700;line-height:1.4;color:var(--ink)}
 .code.auto button{display:none}
 .cdb.plain .tm{display:none}
 .cdb.plain{gap:0;padding:14px 16px}
@@ -405,7 +404,6 @@ main{flex:1;display:flex;flex-direction:column;position:relative}
           <div class="mpeek" id="rMascot" hidden><span class="mq" id="rMascotQ"></span><div class="wrap"><div class="floaty"><img class="cut" id="rMascotImg" alt="" decoding="async"></div></div></div>
           <div class="bhead"><div class="blogo" id="rLogo"></div><div><div class="bname" id="rName"></div><div class="btag" id="rTag"></div></div><div class="match-chip" id="rPct"></div></div>
           <div class="headline chrome" id="rHead"></div>
-          <p class="detail" id="rDetail" hidden></p>
           <ul class="bullets" id="rBul"></ul>
           <div class="safety" id="rSafe" hidden><div class="si" aria-hidden="true">🛡️</div><div><b id="rSafeL"></b><span id="rSafeV"></span></div></div>
           <div class="code" id="rCode" hidden><div><small id="rCodeL"></small><strong id="rCodeV"></strong></div><button type="button" id="rCopy"></button></div>
@@ -553,7 +551,7 @@ var CONFIG = {
 
   /* ---------- brands ----------
      headline: plain-words offer. byPref overrides headline for a preference.
-     detail: extra line under the headline (package breakdown, how to claim).
+     ctaExtra: optional short note appended under the CTA (not between headline and pills).
      minDeposit / wager / expiry: the 3 plain bullets.
      safetyNet: string or null (shows green badge).
      code: promo code to show + copy (null = hide). codeAuto: true = show
@@ -572,7 +570,6 @@ var CONFIG = {
       deadline: null,
       tag: "Sveikinimo bonusas ir cashback",
       headline: "400% + 400 nemokamų sukimų už pirmą įnašą",
-      detail: "Plius iki 20% grąžinimo nuo prarastų įnašų.",
       byPref: {
         cashback: "Iki 20% grąžinimo nuo prarastų įnašų + 400% ir 400 FS už pirmą įnašą",
         freespins: "400 nemokamų sukimų + 400% už pirmą įnašą",
@@ -608,7 +605,7 @@ var CONFIG = {
       headline: "550% iki 3 682 € + 400 nemokamų sukimų",
       // 3rd deposit (100%+100 FS) inferred from the 550% / 400 FS totals: 200+100+X+150=550, 100×4=400.
       // Screenshot files were not available on the box to copy the 3rd line verbatim.
-      detail: "Per 4 įnašus: 1-as – 200% + 100 FS, 2-as – 100% + 100 FS, 3-ias – 100% + 100 FS, 4-as – 150% + 100 FS. Bonusas priskiriamas automatiškai.",
+      ctaExtra: "Bonusas priskiriamas automatiškai.",
       byPref: {
         cashback: "20% atgal nuo pralaimėjimų (10% kasdien + 10% kas savaitę)",
         freespins: "400 nemokamų sukimų + 550% iki 3 682 €",
@@ -642,7 +639,6 @@ var CONFIG = {
       deadline: null,
       tag: "Pradžios paketas",
       headline: "300% iki 1 500 € + 100 nemokamų sukimų",
-      detail: "",
       byPref: {
         freespins: "100 nemokamų sukimų + 300% iki 1 500 €",
         slots: "300% iki 1 500 € + 100 nemokamų sukimų"
@@ -673,7 +669,7 @@ var CONFIG = {
       deadline: null,
       tag: "Be peržaidimo reikalavimo",
       headline: "100% iki 300 € + 100 nemokamų sukimų be peržaidimo",
-      detail: "Kodą SWEET įvesk prieš pirmą įnašą. Yra ir standartinis sveikinimo bonusas iki 500 € – pasirinkti gali tik vieną.",
+      ctaExtra: "Kodą SWEET įvesk prieš pirmą įnašą. Šį paketą ir standartinį bonusą iki 500 € pasirinkti gali tik vieną.",
       byPref: {
         freespins: "100 nemokamų sukimų be peržaidimo + 100% iki 300 €",
         slots: "100% iki 300 € + 100 nemokamų sukimų be peržaidimo",
@@ -705,7 +701,7 @@ var CONFIG = {
       deadline: null,
       tag: "Be peržaidimo reikalavimo",
       headline: "300% iki 1 000 € + 150 nemokamų sukimų be peržaidimo",
-      detail: "Per 3 įnašus: 1-as – 100% iki 300 € + 50 FS, 2-as – 75% iki 400 € + 50 FS, 3-ias – 125% iki 300 € + 50 FS. Sukimai – Book of Zeus. Bonusą pasirink pats prie įnašo („Add bonus“).",
+      ctaExtra: "Sukimai – Book of Zeus. Bonusą pasirink prie įnašo („Add bonus“).",
       byPref: {
         freespins: "150 nemokamų sukimų (Book of Zeus) + 300% iki 1 000 € be peržaidimo",
         slots: "300% iki 1 000 € + 150 FS be peržaidimo",
@@ -1118,8 +1114,7 @@ var CONFIG = {
     $("rName").textContent = b.name; $("rTag").textContent = b.tag || "";
     $("rPct").textContent = (isAlt ? state.altPct : state.pct) + "% 💘"; $("rPct").title = T.pctLabel;
     $("rHead").innerHTML = esc((b.byPref && b.byPref[pref]) || b.headline) + todoChip(td("headline"));
-    var det = $("rDetail");
-    if (b.detail) { det.hidden = false; det.textContent = b.detail; } else { det.hidden = true; det.textContent = ""; }
+    $("rNote").textContent = T.ctaNote + (b.ctaExtra ? " " + b.ctaExtra : "");
     $("rBul").innerHTML = [["💶", T.lblMin, b.minDeposit, td("minDeposit")], ["🔁", T.lblWager, b.wager, td("wager")], ["⏳", T.lblExpiry, b.expiry, td("expiry")]]
       .map(function (r, i) { return row(i, r[0], r[1], r[2], r[3]); }).join("");
     $("rSafe").hidden = !b.safetyNet;
